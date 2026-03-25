@@ -1,0 +1,10 @@
+{
+  "projectId": "5f75ebce-b3d1-48cc-842b-ef68c4031213",
+  "createdAt": 1771426618042,
+  "version": "1.0",
+  "startupCommands": [
+    "node \"C:/Users/infin/Desktop/prime venture/backend/src/server.js\"",
+    "npx serve \"C:/Users/infin/Desktop/prime venture/frontend\" -p 3000 --no-clipboard"
+  ],
+  "templateId": "any"
+}

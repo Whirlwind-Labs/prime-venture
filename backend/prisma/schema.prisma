@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Platform {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique // e.g., 'youtube', 'facebook', 'instagram', 'linkedin', 'captivate'
+  isActive  Boolean  @default(true)
+  metrics   RawMetric[]
+  insights  Insight[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model RawMetric {
+  id         Int      @id @default(autoincrement())
+  platformId Int
+  platform   Platform @relation(fields: [platformId], references: [id])
+  metricName String   // e.g., 'subscribers', 'views', 'reach'
+  value      Float
+  recordedAt DateTime @default(now()) // Time the metric corresponds to
+}
+
+model Insight {
+  id         Int      @id @default(autoincrement())
+  platformId Int
+  platform   Platform @relation(fields: [platformId], references: [id])
+  type       String   // e.g., 'demographics', 'engagement_rate'
+  data       Json     // Store complex nested objects like age groups, location breakdown
+  period     String?  // e.g., 'day', 'week', 'lifetime'
+  recordedAt DateTime @default(now())
+}

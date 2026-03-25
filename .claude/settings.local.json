@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl:*)",
+      "WebFetch(domain:docs.captivate.fm)",
+      "WebSearch",
+      "WebFetch(domain:api.captivate.fm)",
+      "Bash(node:*)",
+      "Bash(cp:*)",
+      "Bash(cmd.exe:*)",
+      "Bash(netstat:*)",
+      "Bash(python -m json.tool)",
+      "Bash(npx serve:*)",
+      "Bash(taskkill:*)",
+      "Bash(start:*)",
+      "Bash(cmd:*)",
+      "Bash(cd:*)",
+      "Bash(kill:*)",
+      "Bash(gcloud compute:*)",
+      "WebFetch(domain:apitracker.io)",
+      "WebFetch(domain:docs.dataddo.com)",
+      "WebFetch(domain:help.captivate.fm)",
+      "WebFetch(domain:graph.facebook.com)",
+      "Bash(ls:*)"
+    ]
+  }
+}

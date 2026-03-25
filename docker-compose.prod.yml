@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  primeventure_nginx:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: primeventure_nginx
+    restart: unless-stopped
+    ports:
+      - "8092:80"
+    networks:
+      primeventure_net:
+        ipv4_address: 10.9.0.10
+    depends_on:
+      - primeventure_app
+
+  primeventure_app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: primeventure_app
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql://postgres:primeventure_secure_2024@10.9.0.12:5432/prime_venture?schema=public
+      - NODE_ENV=production
+    networks:
+      primeventure_net:
+        ipv4_address: 10.9.0.11
+    depends_on:
+      - primeventure_db
+
+  primeventure_db:
+    image: postgres:16-alpine
+    container_name: primeventure_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: primeventure_secure_2024
+      POSTGRES_DB: prime_venture
+    volumes:
+      - primeventure_pgdata:/var/lib/postgresql/data
+    networks:
+      primeventure_net:
+        ipv4_address: 10.9.0.12
+
+networks:
+  primeventure_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.9.0.0/16
+
+volumes:
+  primeventure_pgdata:
