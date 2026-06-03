@@ -23,7 +23,14 @@
 
   <!-- PDF Export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- High-fidelity HTML→PDF with page-break support -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- HTML→Word -->
+  <script src="https://unpkg.com/html-docx-js/dist/html-docx.js"></script>
+  <!-- Native .docx generator (real Word paragraphs/tables) — opens correctly on Windows, Mac, Pages, Google Docs -->
+  <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/styles.css">
@@ -109,6 +116,19 @@
             <span class="nav-icon">⚖️</span>
             <span class="nav-text">Compare</span>
           </a>
+          <a href="#" class="nav-item" data-section="reports">
+            <span class="nav-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="8" y1="13" x2="16" y2="13"></line>
+                <line x1="8" y1="17" x2="16" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </span>
+            <span class="nav-text">Reports</span>
+          </a>
       </nav>
 
       <div class="sidebar-footer">
@@ -156,7 +176,7 @@
                 <div class="metric-label">Followers</div>
               </div>
               <div class="metric-footer">
-                <span class="metric-change positive" id="igEngagement">-- engagement</span>
+                <span class="metric-change positive" id="igEngagement">-- views</span>
               </div>
             </div>
 
@@ -181,7 +201,7 @@
                 <div class="metric-label">Page Likes</div>
               </div>
               <div class="metric-footer">
-                <span class="metric-change positive" id="fbReach">-- reach</span>
+                <span class="metric-change positive" id="fbReach">-- views</span>
               </div>
             </div>
 
@@ -284,54 +304,14 @@
               </div>
           </div>
 
-          <!-- Charts Row -->
+          <!-- Platform Distribution -->
           <div class="charts-row">
-            <div class="chart-card large">
-              <div class="chart-header">
-                <h3>Engagement Trends</h3>
-                <div class="chart-legend" id="engagementLegend"></div>
-              </div>
-              <div class="chart-body">
-                <canvas id="engagementChart"></canvas>
-              </div>
-            </div>
-
             <div class="chart-card">
               <div class="chart-header">
                 <h3>Platform Distribution</h3>
               </div>
               <div class="chart-body">
                 <canvas id="platformDistChart"></canvas>
-              </div>
-            </div>
-          </div>
-
-          <!-- Demographics Row -->
-          <div class="charts-row">
-            <div class="chart-card">
-              <div class="chart-header">
-                <h3>Age Distribution</h3>
-              </div>
-              <div class="chart-body">
-                <canvas id="ageDistChart"></canvas>
-              </div>
-            </div>
-
-            <div class="chart-card">
-              <div class="chart-header">
-                <h3>Top Locations</h3>
-              </div>
-              <div class="chart-body">
-                <canvas id="locationsChart"></canvas>
-              </div>
-            </div>
-
-            <div class="chart-card">
-              <div class="chart-header">
-                <h3>Gender Breakdown</h3>
-              </div>
-              <div class="chart-body">
-                <canvas id="genderChart"></canvas>
               </div>
             </div>
           </div>
@@ -388,7 +368,6 @@
             <button class="ig-tab" data-tab="posts" style="padding:12px 22px;border:none;background:none;font-size:13px;font-weight:600;cursor:pointer;color:#E4405F;border-bottom:2px solid #E4405F;margin-bottom:-2px;">Posts</button>
             <button class="ig-tab" data-tab="reels" style="padding:12px 22px;border:none;background:none;font-size:13px;font-weight:500;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;">Reels</button>
             <button class="ig-tab" data-tab="stories" style="padding:12px 22px;border:none;background:none;font-size:13px;font-weight:500;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;">Stories</button>
-            <button class="ig-tab" data-tab="audience" style="padding:12px 22px;border:none;background:none;font-size:13px;font-weight:500;cursor:pointer;color:#64748b;border-bottom:2px solid transparent;margin-bottom:-2px;">Audience</button>
           </div>
 
           <!-- Posts Tab -->
@@ -412,22 +391,33 @@
               </div>
             </div>
             <div class="data-table-container">
-              <h3>Recent Posts</h3>
-              <table class="data-table" id="igPostsTable">
-                <thead>
-                  <tr>
-                    <th>Post</th>
-                    <th>Type</th>
-                    <th data-sort="likes" style="cursor:pointer;user-select:none;">Likes</th>
-                    <th data-sort="comments" style="cursor:pointer;user-select:none;">Comments</th>
-                    <th data-sort="saves" style="cursor:pointer;user-select:none;">Saves</th>
-                    <th data-sort="shares" style="cursor:pointer;user-select:none;">Shares</th>
-                    <th data-sort="reach" style="cursor:pointer;user-select:none;">Reach</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-              <div id="igPostsPagination"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <h3 style="margin:0;">Recent Posts</h3>
+                <div style="display:flex;gap:6px;">
+                  <button id="igPostsViewTable" onclick="_igPostsSetView('table')" style="padding:5px 12px;border:1.5px solid #E4405F;border-radius:7px;background:#E4405F;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Table</button>
+                  <button id="igPostsViewCarousel" onclick="_igPostsSetView('carousel')" style="padding:5px 12px;border:1.5px solid #e2e8f0;border-radius:7px;background:#fff;color:#64748b;font-size:12px;font-weight:600;cursor:pointer;">Cards</button>
+                </div>
+              </div>
+              <div id="igPostsTableView">
+                <table class="data-table" id="igPostsTable">
+                  <thead>
+                    <tr>
+                      <th>Post</th>
+                      <th>Type</th>
+                      <th data-sort="likes" style="cursor:pointer;user-select:none;">Likes</th>
+                      <th data-sort="comments" style="cursor:pointer;user-select:none;">Comments</th>
+                      <th data-sort="saves" style="cursor:pointer;user-select:none;">Saves</th>
+                      <th data-sort="shares" style="cursor:pointer;user-select:none;">Shares</th>
+                      <th data-sort="reach" style="cursor:pointer;user-select:none;">Reach</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+                <div id="igPostsPagination"></div>
+              </div>
+              <div id="igPostsCarouselView" style="display:none;">
+                <div id="igPostsCarousel" style="display:flex;flex-wrap:wrap;gap:14px;"></div>
+              </div>
             </div>
           </div>
 
@@ -480,29 +470,6 @@
             </div>
           </div>
 
-          <!-- Audience Tab -->
-          <div id="igTab-audience" style="display:none;">
-            <div class="charts-row">
-              <div class="chart-card">
-                <div class="chart-header"><h3>Age Distribution</h3></div>
-                <div class="chart-body"><canvas id="igAgeChart"></canvas></div>
-              </div>
-              <div class="chart-card">
-                <div class="chart-header"><h3>Gender Breakdown</h3></div>
-                <div class="chart-body"><canvas id="igGenderChart"></canvas></div>
-              </div>
-            </div>
-            <div class="charts-row">
-              <div class="chart-card">
-                <div class="chart-header"><h3>Top Cities</h3></div>
-                <div class="chart-body"><canvas id="igCitiesChart"></canvas></div>
-              </div>
-              <div class="chart-card">
-                <div class="chart-header"><h3>Top Countries</h3></div>
-                <div class="chart-body"><canvas id="igCountriesChart"></canvas></div>
-              </div>
-            </div>
-          </div>
         </section>
 
         <!-- Facebook Section -->
@@ -514,11 +481,17 @@
                 <path
                   d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
               </svg>
-              Facebook Analytics
+              Facebook Page Analytics
             </h2>
           </div>
 
           <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-body">
+                <div class="metric-value" id="fbSectionFollowers">--</div>
+                <div class="metric-label">Followers</div>
+              </div>
+            </div>
             <div class="metric-card">
               <div class="metric-body">
                 <div class="metric-value" id="fbPageViews">--</div>
@@ -555,21 +528,32 @@
           <!-- Posts Tab -->
           <div id="fbTab-posts">
             <div class="data-table-container">
-              <h3>Recent Posts</h3>
-              <table class="data-table" id="fbPostsTable">
-                <thead>
-                  <tr>
-                    <th>Post</th>
-                    <th data-sort="reactions" style="cursor:pointer;user-select:none;">Reactions</th>
-                    <th data-sort="comments" style="cursor:pointer;user-select:none;">Comments</th>
-                    <th data-sort="shares" style="cursor:pointer;user-select:none;">Shares</th>
-                    <th data-sort="clicks" style="cursor:pointer;user-select:none;">Clicks</th>
-                    <th data-sort="reach" style="cursor:pointer;user-select:none;">Reach</th>
-                  </tr>
-                </thead>
-                <tbody></tbody>
-              </table>
-              <div id="fbPostsPagination"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <h3 style="margin:0;">Recent Posts</h3>
+                <div style="display:flex;gap:6px;">
+                  <button id="fbPostsViewTable" onclick="_fbPostsSetView('table')" style="padding:5px 12px;border:1.5px solid #1877F2;border-radius:7px;background:#1877F2;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Table</button>
+                  <button id="fbPostsViewCarousel" onclick="_fbPostsSetView('carousel')" style="padding:5px 12px;border:1.5px solid #e2e8f0;border-radius:7px;background:#fff;color:#64748b;font-size:12px;font-weight:600;cursor:pointer;">Cards</button>
+                </div>
+              </div>
+              <div id="fbPostsTableView">
+                <table class="data-table" id="fbPostsTable">
+                  <thead>
+                    <tr>
+                      <th>Post</th>
+                      <th data-sort="reactions" style="cursor:pointer;user-select:none;">Reactions</th>
+                      <th data-sort="comments" style="cursor:pointer;user-select:none;">Comments</th>
+                      <th data-sort="shares" style="cursor:pointer;user-select:none;">Shares</th>
+                      <th data-sort="clicks" style="cursor:pointer;user-select:none;">Clicks</th>
+                      <th data-sort="reach" style="cursor:pointer;user-select:none;">Reach</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+                <div id="fbPostsPagination"></div>
+              </div>
+              <div id="fbPostsCarouselView" style="display:none;">
+                <div id="fbPostsCarousel" style="display:flex;flex-wrap:wrap;gap:14px;"></div>
+              </div>
             </div>
           </div>
 
@@ -851,12 +835,6 @@
             </div>
             <div class="metric-card">
               <div class="metric-body">
-                <div class="metric-value" id="ytLikes">--</div>
-                <div class="metric-label">Likes</div>
-              </div>
-            </div>
-            <div class="metric-card">
-              <div class="metric-body">
                 <div class="metric-value" id="ytComments">--</div>
                 <div class="metric-label">Comments</div>
               </div>
@@ -915,16 +893,40 @@
             </div>
           </div>
 
-          <!-- Engagement Breakdown -->
-          <div id="ytEngagementSection" style="display:none;margin-bottom:20px;">
+          <!-- Audience Retention (standalone, no Engagement Breakdown) -->
+          <div id="ytRetentionSection" style="display:none;margin-bottom:20px;">
             <div class="charts-row">
               <div class="chart-card large">
-                <div class="chart-header"><h3>Engagement Breakdown</h3></div>
-                <div class="chart-body"><canvas id="ytEngagementBreakdownChart"></canvas></div>
-              </div>
-              <div class="chart-card">
                 <div class="chart-header"><h3>Audience Retention</h3></div>
                 <div class="chart-body"><canvas id="ytRetentionChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Traffic by Video Type -->
+          <div id="ytVideoTypeSection" style="display:none;margin-bottom:20px;">
+            <div class="charts-row">
+              <div class="chart-card">
+                <div class="chart-header"><h3>Traffic by Video Type — Views</h3></div>
+                <div class="chart-body"><canvas id="ytVideoTypeViewsChart"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-header"><h3>Traffic by Video Type — Watch Time</h3></div>
+                <div class="chart-body"><canvas id="ytVideoTypeWatchChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Views & Watch Time by Video Name -->
+          <div id="ytVideoNameChartsSection" style="display:none;margin-bottom:20px;">
+            <div class="charts-row">
+              <div class="chart-card large">
+                <div class="chart-header"><h3>Views by Video</h3></div>
+                <div class="chart-body"><canvas id="ytVideoViewsChart"></canvas></div>
+              </div>
+              <div class="chart-card large">
+                <div class="chart-header"><h3>Watch Time by Video (hrs)</h3></div>
+                <div class="chart-body"><canvas id="ytVideoWatchChart"></canvas></div>
               </div>
             </div>
           </div>
@@ -1493,7 +1495,850 @@
             <!-- Results will be inserted here -->
           </div>
         </section>
-      </div>
+
+        <!-- Monthly Report Section (Prime VP layout) -->
+        <style>
+          #reportsSection .rpt-page { width: 100%; max-width: none; margin: 0; background: #fff; padding: 36px 56px; position: relative; font-family: 'Inter', -apple-system, sans-serif; color: #1e293b; box-shadow: 0 1px 4px rgba(0,0,0,0.05); border-radius: 8px; }
+          #reportsSection.rpt-exporting .rpt-page { max-width: 760px; padding: 32px 28px; box-shadow: none; border-radius: 0; }
+          #reportsSection .rpt-toolbar { max-width: none; margin: 0 0 20px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px 18px; background: linear-gradient(135deg,#F97316,#EA580C); border-radius: 12px; color: #fff; }
+          #reportsSection .rpt-toolbar select, #reportsSection .rpt-toolbar button { padding: 7px 12px; border-radius: 8px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+          #reportsSection .rpt-toolbar select { background: #fff; color: #1e293b; }
+          #reportsSection .rpt-toolbar .btn-primary { background: #0f172a; color: #fff; }
+          #reportsSection .rpt-toolbar .btn-secondary { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.4); }
+          #reportsSection .rpt-toolbar .toolbar-hint { flex-basis: 100%; font-size: 11px; opacity: 0.9; margin-top: 2px; }
+
+          #reportsSection .rpt-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
+          #reportsSection .rpt-top h1 { font-size: 28px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; }
+          #reportsSection .rpt-top .sub { font-size: 11px; color: #475569; margin-top: 4px; }
+          #reportsSection .rpt-top-right { text-align: right; font-size: 11px; }
+          #reportsSection .rpt-top .date-label { font-weight: 600; color: #1e293b; }
+          #reportsSection .rpt-top .date-range { color: #475569; margin-top: 2px; }
+          #reportsSection .rpt-social { margin-top: 8px; display: flex; gap: 5px; justify-content: flex-end; }
+          #reportsSection .rpt-social span { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+
+          #reportsSection .rpt-platform-title { text-align: center; font-size: 18px; font-weight: 500; color: #1e293b; margin: 40px 0 22px; }
+          #reportsSection .rpt-blue-sub { font-size: 13px; font-weight: 600; color: #2563eb; font-style: italic; margin: 16px 0 12px; }
+
+          #reportsSection .rpt-row  { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 22px; align-items: stretch; }
+          #reportsSection .rpt-row  > * { flex: 1 1 calc(50% - 12px); min-width: 0; box-sizing: border-box; }
+          #reportsSection .rpt-row5 { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: stretch; }
+          #reportsSection .rpt-row5 > * { flex: 1 1 calc(20% - 8px); min-width: 0; box-sizing: border-box; }
+          #reportsSection .rpt-row4 { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; align-items: stretch; }
+          #reportsSection .rpt-row4 > * { flex: 1 1 calc(25% - 8px); min-width: 0; box-sizing: border-box; }
+          #reportsSection .rpt-row3 { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: stretch; }
+          #reportsSection .rpt-row3 > * { flex: 1 1 calc(33.333% - 7px); min-width: 0; box-sizing: border-box; }
+
+          #reportsSection .rpt-mcard { }
+          #reportsSection .rpt-mcard .ct { font-size: 12.5px; font-weight: 600; color: #1e293b; margin-bottom: 4px; }
+          #reportsSection .rpt-mcard .cd { font-size: 10px; color: #64748b; line-height: 1.4; margin-bottom: 6px; min-height: 28px; }
+          #reportsSection .rpt-mcard .cb { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+          #reportsSection .rpt-mcard .ce { flex-shrink: 0; }
+          #reportsSection .rpt-mcard .cs { font-size: 11px; color: #64748b; margin-bottom: 2px; }
+          #reportsSection .rpt-mcard .cv { font-size: 26px; font-weight: 500; color: #1e293b; line-height: 1; }
+          #reportsSection .rpt-mcard .cv .delta { font-size: 11px; font-weight: 600; margin-left: 6px; vertical-align: middle; }
+          #reportsSection .rpt-mcard .cf { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+          #reportsSection .rpt-mcard .cp { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+          #reportsSection .rpt-mcard .cdate { font-size: 9.5px; color: #94a3b8; }
+
+          #reportsSection .rpt-kv { width: 100%; border-collapse: collapse; }
+          #reportsSection .rpt-kv tr { border-bottom: 1px solid #e2e8f0; }
+          #reportsSection .rpt-kv tr:last-child { border-bottom: none; }
+          #reportsSection .rpt-kv td { padding: 7px 4px; font-size: 11.5px; vertical-align: middle; }
+          #reportsSection .rpt-kv .k { color: #475569; font-weight: 500; display: flex; align-items: center; gap: 7px; }
+          #reportsSection .rpt-kv .k::before { content: ''; display: inline-block; width: 12px; height: 12px; border: 1.5px solid #1e293b; border-radius: 50%; flex-shrink: 0; }
+          #reportsSection .rpt-kv .v { color: #1e293b; font-weight: 600; text-align: right; }
+
+          #reportsSection .rpt-sec-title { font-size: 12px; font-weight: 600; color: #1e293b; margin-bottom: 8px; }
+          #reportsSection .rpt-chart { height: 240px; padding: 4px 0; }
+          #reportsSection .rpt-chart-tall { height: 300px; padding: 4px 0; }
+          #reportsSection .rpt-chart-legend { font-size: 10px; color: #475569; margin-bottom: 4px; display: flex; gap: 10px; flex-wrap: wrap; }
+          #reportsSection .rpt-chart-legend .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+          #reportsSection .rpt-chart-footer { text-align: right; font-size: 9px; color: #94a3b8; margin-top: 2px; }
+
+          #reportsSection .rpt-yt-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; margin-bottom: 12px; }
+          #reportsSection .rpt-yt-summary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; align-items: stretch; }
+          #reportsSection .rpt-yt-summary > * { flex: 1 1 calc(33.333% - 7px); min-width: 0; box-sizing: border-box; }
+          #reportsSection .rpt-yt-summary.cols4 > * { flex: 1 1 calc(25% - 8px); }
+          #reportsSection .rpt-yt-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px 12px; }
+          #reportsSection .rpt-yt-card .label { font-size: 10px; color: #475569; }
+          #reportsSection .rpt-yt-card .value { font-size: 20px; font-weight: 600; color: #1e293b; margin-top: 2px; }
+          #reportsSection .rpt-yt-card .value .delta { font-size: 10px; font-weight: 500; margin-left: 6px; }
+
+          #reportsSection .rpt-yt-top { width: 100%; border-collapse: collapse; margin-top: 12px; }
+          #reportsSection .rpt-yt-top th { font-size: 9.5px; font-weight: 500; color: #64748b; padding: 6px 4px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+          #reportsSection .rpt-yt-top th:nth-child(3), #reportsSection .rpt-yt-top th:nth-child(4) { text-align: right; }
+          #reportsSection .rpt-yt-top td { padding: 8px 4px; font-size: 10.5px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+          #reportsSection .rpt-yt-top .rank { width: 20px; color: #94a3b8; font-weight: 500; }
+          #reportsSection .rpt-yt-top .thumb { width: 110px; }
+          #reportsSection .rpt-yt-top .thumb img { width: 100px; height: 56px; object-fit: cover; border-radius: 4px; display: block; }
+          #reportsSection .rpt-yt-top .title { color: #1e293b; font-weight: 500; line-height: 1.3; }
+          #reportsSection .rpt-yt-top .date { color: #94a3b8; font-size: 9.5px; margin-top: 2px; }
+          #reportsSection .rpt-yt-top .num { text-align: right; }
+
+          #reportsSection .rpt-takeaway { font-size: 12px; color: #1e293b; line-height: 1.6; padding: 10px 0; outline: none; min-height: 40px; }
+          #reportsSection .rpt-takeaway:focus { background: rgba(139,92,246,0.06); border-radius: 4px; }
+          #reportsSection .rpt-takeaway ol { padding-left: 22px; margin: 4px 0; }
+          #reportsSection .rpt-takeaway ol li { margin-bottom: 4px; }
+          #reportsSection .rpt-takeaway ul { list-style: none; padding-left: 0; }
+          #reportsSection .rpt-takeaway ul li { position: relative; padding-left: 14px; margin-bottom: 4px; }
+          #reportsSection .rpt-takeaway ul li::before { content: '•'; position: absolute; left: 0; color: #475569; }
+
+          #reportsSection .rpt-placeholder { font-size: 11px; color: #94a3b8; font-style: italic; padding: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; text-align: center; }
+          #reportsSection .rpt-banner { font-size: 11px; color: #92400E; padding: 10px 14px; background: #fef3c7; border: 1px solid #fde68a; border-radius: 6px; margin-bottom: 14px; }
+
+          #reportsSection .rpt-posts-title { font-size: 12.5px; font-weight: 600; color: #1e293b; margin: 22px 0 10px; }
+          #reportsSection .rpt-post-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+          #reportsSection .rpt-post-grid > * { flex: 1 1 calc(50% - 8px); min-width: 0; box-sizing: border-box; }
+          #reportsSection .rpt-pcard .pimg { background: #f1f5f9; width: 100%; aspect-ratio: 4/3; border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+          #reportsSection .rpt-pcard .pimg img { width: 100%; height: 100%; object-fit: cover; }
+          #reportsSection .rpt-pcard .no-img { width: 100%; height: 100%; background: #e2e8f0; }
+          #reportsSection .rpt-pcard .pdate { font-size: 10px; color: #64748b; margin-bottom: 2px; }
+          #reportsSection .rpt-pcard .pmsg { font-size: 10px; color: #1e293b; line-height: 1.4; margin-bottom: 6px; min-height: 28px; }
+          #reportsSection .rpt-pcard .pmet { width: 100%; border-collapse: collapse; }
+          #reportsSection .rpt-pcard .pmet th { font-size: 9px; font-weight: 500; color: #475569; padding: 4px 2px; border-bottom: 1px solid #2563eb; text-align: left; }
+          #reportsSection .rpt-pcard .pmet td { font-size: 11px; color: #1e293b; font-weight: 600; padding: 4px 2px; }
+
+          #reportsSection .rpt-reels { width: 100%; border-collapse: collapse; }
+          #reportsSection .rpt-reels th { font-size: 9px; font-weight: 500; color: #475569; padding: 6px 4px; border-bottom: 1.5px solid #2563eb; text-align: left; }
+          #reportsSection .rpt-reels th.num { text-align: right; }
+          #reportsSection .rpt-reels td { font-size: 10.5px; padding: 6px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+          #reportsSection .rpt-reels td.num { text-align: right; }
+          #reportsSection .rpt-reels .reel-msg { color: #64748b; font-weight: 400; font-size: 10px; display: block; margin-top: 2px; }
+
+          #reportsSection .rpt-empty { text-align: center; color: #94a3b8; font-style: italic; padding: 14px; }
+          #reportsSection .rpt-empty-card { grid-column: 1/-1; text-align: center; color: #94a3b8; font-style: italic; padding: 16px; background: #f8fafc; border-radius: 6px; }
+
+          #reportsSection .rpt-highlight { margin-top: 30px; padding-top: 16px; border-top: 1.5px solid #2563eb; }
+          #reportsSection .rpt-highlight-title { font-size: 14px; font-weight: 600; font-style: italic; color: #2563eb; margin-bottom: 10px; }
+          #reportsSection .rpt-highlight-text { font-size: 12px; color: #1e293b; line-height: 1.65; padding: 0 4px; outline: none; min-height: 60px; }
+          #reportsSection .rpt-highlight-text:focus { background: rgba(139,92,246,0.06); border-radius: 4px; }
+          #reportsSection .rpt-highlight-text ol { padding-left: 22px; }
+          #reportsSection .rpt-highlight-text ol li { margin-bottom: 6px; }
+          #reportsSection .rpt-highlight-text ul { list-style: none; padding-left: 0; }
+          #reportsSection .rpt-highlight-text ul li { position: relative; padding-left: 14px; margin-bottom: 4px; }
+          #reportsSection .rpt-highlight-text ul li::before { content: '~'; position: absolute; left: 0; color: #475569; }
+
+          #reportsSection .rpt-ai-btn { float: right; padding: 3px 8px; border: 1px solid #8B5CF6; border-radius: 5px; background: #fff; color: #8B5CF6; font-size: 10px; font-weight: 700; cursor: pointer; margin-left: 8px; }
+          #reportsSection .rpt-ai-btn:hover { background: #8B5CF6; color: #fff; }
+
+          /* ─── Cover Page (mirrors reference PDF p.1) ─────────────────────── */
+          /* Screen: cover fills the full report width and uses natural height (driven by content) */
+          #reportsSection .rpt-cover { width: 100%; max-width: none; margin: 0 0 36px; background: #fff; padding: 14px; box-sizing: border-box; }
+          #reportsSection .rpt-cover-inner { width: 100%; min-height: 760px; border: 3px solid #E5DCD0; padding: 50px 70px 70px; box-sizing: border-box; position: relative; display: flex; flex-direction: column; align-items: center; }
+          /* Export: snap back to letter-page proportions (612×792) so the PDF/Word cover prints right */
+          #reportsSection.rpt-exporting .rpt-cover { aspect-ratio: 612 / 792; max-width: 760px; margin: 0; }
+          #reportsSection.rpt-exporting .rpt-cover-inner { min-height: 0; height: 100%; padding: 36px 50px; }
+          #reportsSection .rpt-cover-whirl { margin-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+          #reportsSection .rpt-cover-whirl img { width: 95px; height: auto; display: block; }
+          #reportsSection .rpt-cover-whirl-wordmark { font-family: 'Inter', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 6px; padding-left: 6px; }
+          #reportsSection .rpt-cover-banner { width: 95%; background: #F39C5A; padding: 22px 28px 26px; margin-top: 36px; box-shadow: 0 1px 0 rgba(0,0,0,0.08) inset, 0 1px 4px rgba(0,0,0,0.05); border: 1px solid #E89A52; }
+          #reportsSection .rpt-cover-banner-text { color: #fff; font-size: 30px; font-weight: 700; letter-spacing: 1.5px; text-align: center; line-height: 1.1; font-family: 'Arial', sans-serif; }
+          #reportsSection .rpt-cover-banner-rule { width: 76%; height: 2px; background: #fff; margin: 8px auto 0; }
+          #reportsSection .rpt-cover-prime { margin-top: 48px; text-align: center; }
+          #reportsSection .rpt-cover-prime-img { width: 220px; height: auto; display: inline-block; }
+          #reportsSection.rpt-exporting .rpt-cover-prime-img { width: 200px; }
+          #reportsSection .rpt-cover-divider { width: 78%; border: none; border-top: 1px solid #9ca3af; margin: 26px auto 0; }
+          #reportsSection .rpt-cover-brand { margin-top: 18px; text-align: center; }
+          #reportsSection .rpt-cover-brand-name { font-family: 'Arial', sans-serif; font-size: 19px; font-weight: 700; color: #1e293b; }
+          #reportsSection .rpt-cover-brand-url { font-size: 14px; color: #1e6bb8; text-decoration: underline; margin-top: 2px; display: inline-block; }
+          #reportsSection .rpt-cover-contact { position: absolute; right: 18px; bottom: 70px; background: #F39C5A; color: #fff; padding: 14px 32px 14px 26px; font-size: 11px; font-weight: 600; line-height: 1.7; min-width: 250px; }
+          #reportsSection.rpt-exporting .rpt-cover { margin: 0 0 0; page-break-after: always; }
+
+          /* ─── Custom Blocks (grid widget zone) ──────────────────────────── */
+          #reportsSection .rpt-blocks-section { margin: 30px 0 0; padding-top: 16px; border-top: 1.5px solid #2563eb; }
+          #reportsSection .rpt-blocks-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+          #reportsSection .rpt-blocks-title { font-size: 14px; font-weight: 600; font-style: italic; color: #2563eb; }
+          #reportsSection .rpt-blocks-add { padding: 7px 14px; border: 1.5px dashed #2563eb; border-radius: 8px; background: #fff; color: #2563eb; font-size: 12px; font-weight: 700; cursor: pointer; }
+          #reportsSection .rpt-blocks-add:hover { background: #2563eb; color: #fff; }
+          #reportsSection .rpt-blocks-grid { display: flex; flex-wrap: wrap; gap: 14px; }
+          /* Flex row that holds blocks dragged side-by-side */
+          #reportsSection .rpt-block-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; margin: 14px 0; }
+          #reportsSection .rpt-blocks-empty { font-size: 12px; color: #94a3b8; font-style: italic; padding: 18px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; text-align: center; }
+          #reportsSection .rpt-blocks-grid:not(:empty) + .rpt-blocks-empty { display: none; }
+          #reportsSection .rpt-block { position: relative; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 80px; box-sizing: border-box; }
+          #reportsSection .rpt-block[data-size="small"]  { width: calc(33.333% - 10px); }
+          #reportsSection .rpt-block[data-size="medium"] { width: calc(50%      - 7px); }
+          #reportsSection .rpt-block[data-size="large"]  { width: 100%; }
+          #reportsSection .rpt-block .rpt-block-del { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid #fecaca; background: #fff; color: #ef4444; font-size: 13px; font-weight: 700; cursor: pointer; opacity: 0; transition: opacity 0.15s; display: flex; align-items: center; justify-content: center; line-height: 1; z-index: 4; padding: 0; }
+          #reportsSection .rpt-block:hover .rpt-block-del { opacity: 1; }
+          #reportsSection .rpt-block-del:hover { background: #ef4444; color: #fff; }
+          /* Block control bar (drag + resize) */
+          #reportsSection .rpt-block-controls { position: absolute; top: 6px; left: 6px; display: flex; align-items: center; gap: 6px; opacity: 0.45; transition: opacity 0.15s; z-index: 4; }
+          #reportsSection .rpt-block:hover .rpt-block-controls { opacity: 1; }
+          #reportsSection .rpt-block-drag { width: 28px; height: 24px; border-radius: 5px; border: 1px solid #c4b5fd; background: #f5f3ff; color: #6d28d9; font-size: 15px; font-weight: 900; cursor: grab; letter-spacing: -2px; display: flex; align-items: center; justify-content: center; user-select: none; padding: 0; }
+          #reportsSection .rpt-block-drag:active { cursor: grabbing; }
+          #reportsSection .rpt-block-sizes { display: flex; border: 1px solid #c4b5fd; border-radius: 5px; overflow: hidden; background: #fff; }
+          #reportsSection .rpt-block-sizes button { background: #fff; border: none; color: #6d28d9; font-size: 10px; font-weight: 700; padding: 3px 8px; cursor: pointer; border-right: 1px solid #ddd6fe; }
+          #reportsSection .rpt-block-sizes button:last-child { border-right: none; }
+          #reportsSection .rpt-block-sizes button.active { background: #6d28d9; color: #fff; }
+          #reportsSection .rpt-block.dragging { opacity: 0.5; }
+          #reportsSection .rpt-block.drop-target-left { box-shadow: -3px 0 0 #6d28d9 inset; }
+          #reportsSection .rpt-block.drop-target-right { box-shadow: 3px 0 0 #6d28d9 inset; }
+          #reportsSection .rpt-block [contenteditable] { outline: none; }
+          #reportsSection .rpt-block [contenteditable]:focus { background: rgba(139,92,246,0.06); border-radius: 4px; }
+          #reportsSection .rpt-block-image-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 140px; border: 2px dashed #cbd5e1; border-radius: 8px; cursor: pointer; color: #64748b; font-size: 13px; gap: 6px; }
+          #reportsSection .rpt-block-image-drop:hover { border-color: #8B5CF6; color: #8B5CF6; }
+          #reportsSection .rpt-block-image-drop input { display: none; }
+          #reportsSection .rpt-block-image img { width: 100%; display: block; border-radius: 6px; }
+          #reportsSection .rpt-block-notes  { font-size: 13px; color: #1e293b; line-height: 1.55; min-height: 60px; }
+          #reportsSection .rpt-block-heading h3 { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; }
+          #reportsSection .rpt-block-metric .rpt-bm-value { font-size: 28px; font-weight: 700; color: #1e293b; line-height: 1; }
+          #reportsSection .rpt-block-metric .rpt-bm-label { font-size: 11px; color: #64748b; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+          #reportsSection .rpt-block-highlight { background: #fef3c7; border-left: 3px solid #F59E0B; padding: 10px 14px; border-radius: 0 6px 6px 0; }
+          #reportsSection .rpt-block-highlight .rpt-bh-text { font-size: 13px; color: #374151; line-height: 1.55; }
+          #reportsSection .rpt-block-divider { background: transparent; border: 1px dashed transparent; padding: 8px 14px; min-height: 32px; }
+          #reportsSection .rpt-block-divider:hover { border-color: #cbd5e1; }
+
+          /* Blank Space block — adjustable whitespace to manage page-break gaps */
+          #reportsSection .rpt-block-spacer { position: relative; padding: 0; min-height: 24px; border: 1px dashed #cbd5e1;
+            background: repeating-linear-gradient(45deg, #fafbfc, #fafbfc 7px, #f1f5f9 7px, #f1f5f9 14px); box-sizing: border-box; }
+          #reportsSection .rpt-block-spacer .rpt-block-content { height: 100%; }
+          #reportsSection .rpt-block-spacer::after { content: 'Blank space — drag bottom edge to resize'; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 10px; color: #94a3b8; pointer-events: none; white-space: nowrap; }
+          #reportsSection .rpt-spacer-grip { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; cursor: ns-resize; z-index: 6; }
+          #reportsSection .rpt-spacer-grip::before { content: ''; position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); width: 34px; height: 3px; border-radius: 2px; background: #c4b5fd; opacity: 0; transition: opacity .12s; }
+          #reportsSection .rpt-block-spacer:hover .rpt-spacer-grip::before { opacity: 1; }
+          #reportsSection.rpt-exporting .rpt-block-spacer { border: none !important; background: transparent !important; }
+          #reportsSection.rpt-exporting .rpt-block-spacer::after, #reportsSection.rpt-exporting .rpt-spacer-grip { display: none !important; }
+
+          /* ── A4 page-break preview ─────────────────────────────────── */
+          /* Preview reuses the export layout (rpt-exporting) for accurate breaks; these
+             rpt-previewing overrides keep the toolbar usable and reveal the break lines. */
+          #reportsSection.rpt-previewing .rpt-page { margin: 0 auto; box-shadow: 0 0 0 1px #e2e8f0, 0 10px 50px rgba(0,0,0,0.14) !important; }
+          #reportsSection.rpt-exporting.rpt-previewing .rpt-toolbar { display: flex !important; }
+          #reportsSection.rpt-exporting.rpt-previewing .rpt-toolbar button,
+          #reportsSection.rpt-exporting.rpt-previewing .rpt-toolbar select { display: inline-block !important; }
+          #reportsSection .rpt-page-break { position: absolute; left: 0; right: 0; height: 0; border-top: 2px dashed #ef4444; z-index: 60; pointer-events: none; }
+          #reportsSection .rpt-page-break-label { position: absolute; right: 4px; top: -9px; background: #ef4444; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 7px; border-radius: 3px; letter-spacing: 0.3px; }
+          #reportsSection.rpt-exporting .rpt-page-break { display: none !important; }
+          #reportsSection.rpt-exporting.rpt-previewing .rpt-page-break { display: block !important; }
+          #reportsSection .rpt-toolbar button.active { background: #0f172a; color: #fff; outline: 2px solid #fff; }
+          #reportsSection .rpt-block-divider hr { border: none; border-top: 1.5px solid #2563eb; margin: 8px 0; }
+
+          /* Sortable tables (Reels) */
+          #reportsSection .rpt-sortable th[data-sort] { cursor: pointer; user-select: none; position: relative; padding-right: 14px; }
+          #reportsSection .rpt-sortable th[data-sort]:hover { color: #2563eb; }
+          #reportsSection .rpt-sortable th[data-sort]::after { content: '⇅'; position: absolute; right: 2px; opacity: 0.35; font-size: 9px; }
+          #reportsSection .rpt-sortable th.sort-asc::after  { content: '▲'; opacity: 1; color: #2563eb; }
+          #reportsSection .rpt-sortable th.sort-desc::after { content: '▼'; opacity: 1; color: #2563eb; }
+
+          /* Preserve original aspect for VIDEO post thumbnails */
+          #reportsSection .rpt-pcard.is-video .pimg { background: #000; aspect-ratio: auto; max-height: 360px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+          #reportsSection .rpt-pcard.is-video .pimg img { width: 100%; height: auto; max-height: 360px; object-fit: contain; }
+
+          /* Brand badge for KPI cards (consistent across all sections) */
+          #reportsSection .rpt-yt-card { position: relative; padding-bottom: 26px; }
+          #reportsSection .rpt-yt-card .rpt-card-platform { position: absolute; left: 10px; bottom: 6px; width: 14px; height: 14px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+          #reportsSection .rpt-yt-card .rpt-card-platform svg { width: 9px; height: 9px; fill: #fff; }
+          #reportsSection .rpt-yt-card .rpt-card-date { position: absolute; right: 10px; bottom: 7px; font-size: 9px; color: #94a3b8; }
+          /* Small platform logo badges removed from all KPI cards */
+          #reportsSection .rpt-mcard .cf .cp { display: none !important; }
+          #reportsSection .rpt-mcard .cf .cdate { margin-left: auto; }
+
+          /* ── Card resize ───────────────────────────────────────────── */
+          #reportsSection .rpt-resizable { position: relative; max-width: 100%; }
+          #reportsSection .rpt-resize-handle {
+            position: absolute; right: 1px; bottom: 1px; width: 18px; height: 18px;
+            cursor: nwse-resize; opacity: 0; transition: opacity .12s; z-index: 8;
+            background: linear-gradient(135deg, transparent 45%, #8B5CF6 45%, #8B5CF6 100%);
+            border-bottom-right-radius: 5px;
+          }
+          #reportsSection .rpt-resizable:hover > .rpt-resize-handle { opacity: .55; }
+          #reportsSection .rpt-resize-handle:hover { opacity: 1 !important; }
+          #reportsSection .rpt-resizable.is-resizing { user-select: none; outline: 2px dashed #8B5CF6; outline-offset: 2px; }
+          #reportsSection .rpt-resizable.is-resizing * { pointer-events: none; }
+          /* When a card has an explicit height, let its media fill the box */
+          #reportsSection .rpt-pcard.rpt-sized { display: flex; flex-direction: column; }
+          #reportsSection .rpt-pcard.rpt-sized .pimg { flex: 1 1 auto; min-height: 30px; aspect-ratio: auto; max-height: none; }
+          #reportsSection .rpt-pcard.rpt-sized.is-video .pimg { max-height: none; }
+          #reportsSection .rpt-resizable.rpt-sized > canvas,
+          #reportsSection .rpt-resizable.rpt-sized .pimg img { height: 100%; }
+          /* Tables made resizable via a wrapper */
+          #reportsSection .rpt-resize-wrap { width: 100%; box-sizing: border-box; padding-bottom: 10px; }
+          #reportsSection .rpt-resize-wrap > table { width: 100%; }
+          #reportsSection .rpt-resize-wrap.rpt-sized { overflow: hidden; }
+          /* Scaled (length-adjusted) table: clip the unscaled layout box so siblings don't overlap */
+          #reportsSection .rpt-resize-wrap.rpt-scaled { overflow: hidden; padding-bottom: 0; }
+          /* Table resize handle is always visible (a table can't be grabbed by a corner like a card) */
+          #reportsSection .rpt-resize-wrap > .rpt-resize-handle {
+            opacity: 0.6; width: 26px; height: 26px; cursor: nwse-resize;
+            background: linear-gradient(135deg, transparent 38%, #8B5CF6 38%, #8B5CF6 100%);
+          }
+          #reportsSection .rpt-resize-wrap:hover > .rpt-resize-handle { opacity: 1; }
+
+          /* Add-Block Modal */
+          #reportsSection .rpt-block-modal { position: fixed; inset: 0; z-index: 1000; }
+          #reportsSection .rpt-block-modal-backdrop { position: absolute; inset: 0; background: rgba(15,23,42,0.45); }
+          #reportsSection .rpt-block-modal-card { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border-radius: 14px; padding: 0; width: 560px; max-width: 92vw; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+          #reportsSection .rpt-block-modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid #e2e8f0; }
+          #reportsSection .rpt-block-modal-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: #1e293b; }
+          #reportsSection .rpt-block-modal-close { background: none; border: none; font-size: 24px; line-height: 1; color: #64748b; cursor: pointer; padding: 4px 8px; }
+          #reportsSection .rpt-block-modal-step { padding: 16px 22px; }
+          #reportsSection .rpt-block-modal-label { font-size: 11px; font-weight: 700; color: #64748b; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 10px; }
+          #reportsSection .rpt-block-size-row { display: flex; gap: 10px; }
+          #reportsSection .rpt-block-size { flex: 1; border: 1.5px solid #e2e8f0; border-radius: 10px; background: #fff; padding: 12px 8px; cursor: pointer; text-align: center; font-size: 12px; font-weight: 600; color: #1e293b; transition: all 0.15s; }
+          #reportsSection .rpt-block-size.selected { border-color: #2563eb; background: #eff6ff; }
+          #reportsSection .rpt-block-size:hover { border-color: #2563eb; }
+          #reportsSection .rpt-size-preview { height: 28px; background: #f1f5f9; border-radius: 4px; margin-bottom: 8px; padding: 4px; }
+          #reportsSection .rpt-size-preview > div { height: 100%; background: #2563eb; border-radius: 2px; }
+          #reportsSection .rpt-size-sub { font-size: 10px; color: #94a3b8; margin-top: 2px; font-weight: 500; }
+          #reportsSection .rpt-block-type-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+          #reportsSection .rpt-block-type { border: 1.5px solid #e2e8f0; border-radius: 10px; background: #fff; padding: 14px 8px; cursor: pointer; font-size: 12px; font-weight: 600; color: #1e293b; transition: all 0.15s; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+          #reportsSection .rpt-block-type.selected { border-color: #2563eb; background: #eff6ff; }
+          #reportsSection .rpt-block-type:hover { border-color: #2563eb; }
+          #reportsSection .rpt-bt-icon { font-size: 22px; }
+          #reportsSection .rpt-block-modal-foot { padding: 14px 22px 22px; display: flex; justify-content: flex-end; }
+          #reportsSection .rpt-block-confirm { padding: 10px 22px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+          #reportsSection .rpt-block-confirm:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+          /* Floating rich-text toolbar */
+          #reportsSection .rpt-fmtbar { position: absolute; z-index: 9999; display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #0f172a; color: #fff; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); user-select: none; }
+          #reportsSection .rpt-fmtbar button { background: transparent; border: none; color: #e2e8f0; font-size: 13px; font-weight: 600; cursor: pointer; padding: 5px 8px; border-radius: 5px; line-height: 1; min-width: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+          #reportsSection .rpt-fmtbar button:hover { background: #1e293b; color: #fff; }
+          #reportsSection .rpt-fmtbar button b, #reportsSection .rpt-fmtbar button i, #reportsSection .rpt-fmtbar button u { color: inherit; font-size: 13px; }
+          #reportsSection .rpt-fmt-sep { width: 1px; height: 18px; background: #334155; margin: 0 2px; }
+          #reportsSection .rpt-fmt-color-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+          #reportsSection .rpt-fmt-colors { position: absolute; top: calc(100% + 4px); right: 4px; background: #0f172a; padding: 6px; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); display: grid; grid-template-columns: repeat(6, 18px); gap: 4px; }
+          #reportsSection .rpt-fmt-colors button { width: 18px !important; height: 18px !important; min-width: 0 !important; padding: 0 !important; border-radius: 50%; cursor: pointer; transition: transform 0.1s; }
+          #reportsSection .rpt-fmt-colors button:hover { transform: scale(1.2); }
+          #reportsSection.rpt-exporting .rpt-fmtbar { display: none !important; }
+
+          /* Hover-× delete on every predefined section */
+          #reportsSection .rpt-deletable { position: relative; }
+          #reportsSection .rpt-section-del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid #fecaca; background: #fff; color: #ef4444; font-size: 13px; font-weight: 700; cursor: pointer; opacity: 0; transition: opacity 0.15s; display: flex; align-items: center; justify-content: center; line-height: 1; z-index: 10; padding: 0; }
+          #reportsSection .rpt-deletable:hover > .rpt-section-del { opacity: 0.85; }
+          #reportsSection .rpt-section-del:hover { opacity: 1 !important; background: #ef4444; color: #fff; }
+          #reportsSection .rpt-section-dup { position: absolute; top: 4px; right: 30px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid #c4b5fd; background: #fff; color: #6d28d9; font-size: 11px; font-weight: 700; cursor: pointer; opacity: 0; transition: opacity 0.15s; display: flex; align-items: center; justify-content: center; line-height: 1; z-index: 10; padding: 0; }
+          #reportsSection .rpt-deletable:hover > .rpt-section-dup { opacity: 0.85; }
+          #reportsSection .rpt-section-dup:hover { opacity: 1 !important; background: #6d28d9; color: #fff; }
+          #reportsSection .rpt-block-dup { width: 24px; height: 22px; border-radius: 5px; border: 1px solid #c4b5fd; background: #fff; color: #6d28d9; font-size: 12px; font-weight: 700; cursor: pointer; padding: 0; }
+          #reportsSection .rpt-block-dup:hover { background: #6d28d9; color: #fff; }
+
+          /* Inline insert-block anchors (between every section) */
+          #reportsSection .rpt-insert-anchor { position: relative; height: 8px; margin: 4px 0; cursor: pointer; }
+          #reportsSection .rpt-insert-anchor::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: transparent; transition: background 0.15s; }
+          #reportsSection .rpt-insert-anchor:hover::before { background: #c4b5fd; }
+          /* Active drop target while dragging a block */
+          #reportsSection .rpt-insert-anchor.drop-anchor-active { height: 14px; }
+          #reportsSection .rpt-insert-anchor.drop-anchor-active::before { background: #6d28d9; height: 3px; border-radius: 2px; box-shadow: 0 0 0 2px rgba(109,40,217,0.18); }
+          #reportsSection .rpt-insert-anchor .rpt-insert-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: #fff; border: 1.5px solid #c4b5fd; border-radius: 999px; padding: 3px 12px; font-size: 11px; font-weight: 700; color: #6d28d9; opacity: 0; transition: opacity 0.15s; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+          #reportsSection .rpt-insert-anchor:hover { height: 28px; }
+          #reportsSection .rpt-insert-anchor:hover .rpt-insert-btn { opacity: 1; pointer-events: auto; }
+          #reportsSection .rpt-insert-btn:hover { background: #6d28d9; color: #fff; }
+
+          /* Export-mode: hide all editing chrome in the REAL export only. In Page Preview
+             (.rpt-previewing) every editing effect stays visible/usable — the controls are
+             absolutely positioned so they don't change the page height, and the insert
+             anchors are kept as zero-height overlays, so the break lines remain accurate. */
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-blocks-add,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-block-del,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-block-controls,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-section-del,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-section-dup,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-block-dup,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-blocks-empty,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-resize-handle,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-insert-anchor,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) #rptAddBlockModal { display: none !important; }
+          /* In preview, anchors become zero-height overlays so you can insert without shifting the break math */
+          #reportsSection.rpt-exporting.rpt-previewing .rpt-insert-anchor { height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+          #reportsSection.rpt-exporting.rpt-previewing .rpt-insert-anchor .rpt-insert-btn { opacity: 0.85 !important; pointer-events: auto !important; }
+
+          /* Print-optimized: ensures clean PDF export, no orphans, proper page breaks */
+          @media print {
+            #reportsSection .rpt-toolbar, #reportsSection .rpt-ai-btn, #rptStatusPanel { display: none !important; }
+            #reportsSection .rpt-page { box-shadow: none; padding: 20mm; }
+            #reportsSection .rpt-yt-block, #reportsSection .rpt-row, #reportsSection .rpt-pcard, #reportsSection .rpt-reels tr, #reportsSection .rpt-highlight { page-break-inside: avoid; }
+            #reportsSection .rpt-platform-title { page-break-after: avoid; page-break-before: auto; }
+          }
+          /* Class applied during PDF/Word export to force avoid-page-break and reset background.
+             #rptStatusPanel stays hidden in both modes; toolbar + AI buttons return in preview. */
+          #reportsSection.rpt-exporting #rptStatusPanel { display: none !important; }
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-toolbar,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) .rpt-ai-btn,
+          #reportsSection.rpt-exporting:not(.rpt-previewing) button { display: none !important; }
+          #reportsSection.rpt-exporting [contenteditable="true"] { outline: none !important; background: transparent !important; }
+        </style>
+
+                <section id="reportsSection" class="section">
+
+          <!-- Toolbar -->
+          <div class="rpt-toolbar" id="rptToolbar">
+            <strong style="font-size:13px;letter-spacing:0.3px;">Monthly Report</strong>
+            <select id="rptMonth"></select>
+            <select id="rptYear"></select>
+            <button id="rptApplyBtn" class="btn-primary">Generate</button>
+            <button id="rptResetBtn" class="btn-secondary" title="Reset edits and reload live data">↺ Reset</button>
+            <button id="rptPagePreviewBtn" class="btn-secondary" title="Show where A4 page breaks fall in the exported PDF / Word">📐 Page Preview</button>
+            <button id="rptExportPdfBtn" class="btn-secondary">📄 Download PDF</button>
+            <button id="rptExportDocxBtn" class="btn-secondary">📝 Download Word</button>
+            <span class="toolbar-hint">Click values/text to edit · click ✨ for AI takeaway · 📐 Page Preview shows export page breaks · add a <strong>Blank Space</strong> block to push content to the next page · all edits save per month</span>
+          </div>
+
+          <!-- Status panel (small) -->
+          <div id="rptStatusPanel" style="max-width:none;margin:0 0 16px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <div style="font-size:12px;font-weight:700;color:#1e293b;">Data Source Status</div>
+              <div style="font-size:10px;color:#64748b;">Live · Mock · Expired · No auth</div>
+            </div>
+            <div id="rptStatusList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;"></div>
+          </div>
+
+          <!-- ═══ Report page (719×9645) ═══ -->
+          <div class="rpt-page" id="rptPage">
+
+            <!-- Cover page (mirrors p.1 of the Prime VP reference PDF) -->
+            <div class="rpt-cover" id="rptCover">
+              <div class="rpt-cover-inner">
+
+                <!-- Whirlwind mark + wordmark -->
+                <div class="rpt-cover-whirl">
+                  <img src="images/brand-logo.png" alt="Whirlwind">
+                  <div class="rpt-cover-whirl-wordmark">
+                    <span style="color:#1e293b;">WHIRL</span><span style="color:#F97316;">WIND</span>
+                  </div>
+                </div>
+
+                <!-- Orange banner -->
+                <div class="rpt-cover-banner">
+                  <div class="rpt-cover-banner-text">
+                    SOCIAL MEDIA REPORT - <span id="rptCoverPeriod">--</span>
+                  </div>
+                  <div class="rpt-cover-banner-rule"></div>
+                </div>
+
+                <!-- PRIME logo -->
+                <div class="rpt-cover-prime">
+                  <img src="images/prime-logo.png" alt="Prime Venture Partners" class="rpt-cover-prime-img">
+                </div>
+
+                <!-- Divider -->
+                <hr class="rpt-cover-divider">
+
+                <!-- Brand + URL -->
+                <div class="rpt-cover-brand">
+                  <div class="rpt-cover-brand-name">Prime Venture Partners</div>
+                  <a class="rpt-cover-brand-url" href="https://www.primevp.in/">https://www.primevp.in/</a>
+                </div>
+
+                <!-- Bottom-right contact card -->
+                <div class="rpt-cover-contact">
+                  <div><strong>Contact:</strong>&nbsp;&nbsp;+91 9909914137</div>
+                  <div><strong>Email:</strong>&nbsp;saumil@whirlwind.co.in</div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Header -->
+            <div class="rpt-top">
+              <div>
+                <h1>Prime VP</h1>
+                <div class="sub"><span id="rptMonthLabel">--</span> - Social Media Report</div>
+              </div>
+              <div class="rpt-top-right">
+                <div class="date-label">Date Period</div>
+                <div class="date-range" id="rptDateRangeLabel">--</div>
+                <div class="date-range">Duration: <span id="rptDurationLabel">--</span> days</div>
+                <div class="rpt-social">
+                  <span style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+                  <span style="background:#FF0000;"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
+                  <span style="background:linear-gradient(45deg,#fdf497,#fd5949,#d6249f,#285AEB);"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></span>
+                  <!-- Apple Podcasts -->
+                  <span style="background:linear-gradient(180deg,#F452FF,#832BC1);" title="Apple Podcasts"><svg viewBox="0 0 24 24" width="13" height="13" fill="#fff"><path d="M12.012 2c5.514 0 9.988 4.473 9.988 9.987 0 4.082-2.45 7.598-5.95 9.158l-.124-1.486c2.643-1.408 4.443-4.184 4.443-7.672a8.357 8.357 0 1 0-16.715 0c0 3.488 1.801 6.264 4.444 7.672l-.124 1.486C4.475 19.585 2.024 16.069 2.024 11.987 2.024 6.473 6.497 2 12.012 2zm0 3.487a6.5 6.5 0 0 1 6.5 6.5c0 2.387-1.286 4.473-3.205 5.605l-.115-1.383a5.116 5.116 0 1 0-6.36 0l-.115 1.383A6.498 6.498 0 0 1 5.512 11.987a6.5 6.5 0 0 1 6.5-6.5zM12 8.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm-1.78 6.13h3.56c.49 0 .87.42.83.91l-.49 5.6c-.06.66-.6 1.17-1.26 1.17H11.14c-.66 0-1.21-.51-1.26-1.17l-.49-5.6c-.04-.49.34-.91.83-.91z"/></svg></span>
+                  <!-- Spotify -->
+                  <span style="background:#1DB954;" title="Spotify"><svg viewBox="0 0 24 24" width="13" height="13" fill="#fff"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12C24 5.4 18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.6-1.559.3z"/></svg></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- ═══ YouTube ═══ -->
+            <div class="rpt-platform-title">YouTube</div>
+
+            <div class="rpt-blue-sub">Views Overview:</div>
+            <div class="rpt-yt-block">
+              <div class="rpt-yt-summary">
+                <div class="rpt-yt-card"><div class="label">Views</div><div class="value" id="rptYtViews">--</div></div>
+                <div class="rpt-yt-card"><div class="label">Watch time (hours)</div><div class="value" id="rptYtWatchHrs">--</div></div>
+                <div class="rpt-yt-card"><div class="label">Subscribers</div><div class="value" id="rptYtSubs">--</div></div>
+              </div>
+              <div class="rpt-chart"><canvas id="rptYtViewsChart"></canvas></div>
+              <table class="rpt-yt-top" id="rptYtTopTable">
+                <thead><tr><th></th><th></th><th>Content</th><th>Average view duration</th><th>Views</th></tr></thead>
+                <tbody id="rptYtTopBody"></tbody>
+              </table>
+            </div>
+            <div class="rpt-blue-sub">Key Takeaways:</div>
+            <div class="rpt-takeaway" contenteditable="true" id="rptYtViewsTakeaway"></div>
+
+            <div class="rpt-blue-sub">Video Views (Content)</div>
+            <div class="rpt-yt-block">
+              <div class="rpt-yt-summary cols4">
+                <div class="rpt-yt-card"><div class="label">Views</div><div class="value" id="rptYtLfViews">--</div></div>
+                <div class="rpt-yt-card"><div class="label">Impressions</div><div class="value" id="rptYtLfImpr">--</div></div>
+                <div class="rpt-yt-card"><div class="label">CTR</div><div class="value" id="rptYtLfCtr">--</div></div>
+                <div class="rpt-yt-card"><div class="label">Avg view duration</div><div class="value" id="rptYtLfAvgDur">--</div></div>
+              </div>
+              <div class="rpt-chart"><canvas id="rptYtLongChart"></canvas></div>
+            </div>
+            <div class="rpt-blue-sub">Key Takeaways:</div>
+            <div class="rpt-takeaway" contenteditable="true" id="rptYtLfTakeaway"></div>
+
+            <div class="rpt-blue-sub">Shorts Views (Content)</div>
+            <div class="rpt-yt-block">
+              <div class="rpt-yt-summary cols4">
+                <div class="rpt-yt-card"><div class="label">Views</div><div class="value" id="rptYtShViews">--</div></div>
+                <div class="rpt-yt-card"><div class="label">Engaged views</div><div class="value" id="rptYtShEngaged">--</div></div>
+                <div class="rpt-yt-card"><div class="label">Likes</div><div class="value" id="rptYtShLikes">--</div></div>
+                <div class="rpt-yt-card"><div class="label">Published</div><div class="value" id="rptYtShCount">--</div></div>
+              </div>
+              <div class="rpt-chart"><canvas id="rptYtShortsChart"></canvas></div>
+            </div>
+            <div class="rpt-blue-sub">Key Takeaways:</div>
+            <div class="rpt-takeaway" contenteditable="true" id="rptYtShTakeaway"></div>
+
+            <div class="rpt-blue-sub">Audience Analysis for previous month</div>
+            <div class="rpt-placeholder">YouTube Analytics audience-type dimension not yet wired in backend. Edit narrative below.</div>
+
+            <div class="rpt-blue-sub">Audience Analysis for current month</div>
+            <div class="rpt-placeholder">YouTube Analytics audience-type dimension not yet wired in backend. Edit narrative below.</div>
+
+            <div class="rpt-blue-sub">Key Takeaways:</div>
+            <div class="rpt-takeaway" contenteditable="true" id="rptYtAudienceTakeaway"></div>
+
+            <!-- ═══ X (Twitter) ═══ -->
+            <div class="rpt-platform-title">X (Twitter)</div>
+            <div class="rpt-banner" id="rptTwBanner" style="display:none;">⚠ Twitter bearer token not configured on backend — showing mock fallback data.</div>
+
+            <div class="rpt-row5">
+              <div class="rpt-yt-card"><div class="label">Verified followers</div><div class="value" id="rptTwFollowers">--</div></div>
+              <div class="rpt-yt-card"><div class="label">Impressions</div><div class="value" id="rptTwImpressions">--</div></div>
+              <div class="rpt-yt-card"><div class="label">Engagement rate</div><div class="value" id="rptTwEngRate">--</div></div>
+              <div class="rpt-yt-card"><div class="label">Engagements</div><div class="value" id="rptTwEngagements">--</div></div>
+              <div class="rpt-yt-card"><div class="label">Profile visits</div><div class="value" id="rptTwProfileVisits">--</div></div>
+            </div>
+            <div class="rpt-row5">
+              <div class="rpt-yt-card"><div class="label">Replies</div><div class="value" id="rptTwReplies">--</div></div>
+              <div class="rpt-yt-card"><div class="label">Likes</div><div class="value" id="rptTwLikes">--</div></div>
+              <div class="rpt-yt-card"><div class="label">Reposts</div><div class="value" id="rptTwRetweets">--</div></div>
+              <div class="rpt-yt-card"><div class="label">Bookmarks</div><div class="value" id="rptTwBookmarks">--</div></div>
+              <div class="rpt-yt-card"><div class="label">Shares</div><div class="value" id="rptTwShares">--</div></div>
+            </div>
+
+            <div class="rpt-row">
+              <div>
+                <div class="rpt-sec-title">Impressions Over Time</div>
+                <div class="rpt-chart-legend"><span><span class="dot" style="background:#0f172a;"></span>Impressions</span></div>
+                <div class="rpt-chart"><canvas id="rptTwImprChart"></canvas></div>
+              </div>
+              <div>
+                <div class="rpt-sec-title">Engagement Over Time</div>
+                <div class="rpt-chart-legend"><span><span class="dot" style="background:#3b82f6;"></span>Engagement</span></div>
+                <div class="rpt-chart"><canvas id="rptTwEngChart"></canvas></div>
+              </div>
+            </div>
+
+            <div class="rpt-blue-sub">Top Performing Tweets</div>
+            <div id="rptTwTopTweets" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+            <div class="rpt-blue-sub">Key Takeaways:</div>
+            <div class="rpt-takeaway" contenteditable="true" id="rptTwTakeaway"></div>
+
+            <!-- ═══ LinkedIn ═══ -->
+            <div class="rpt-platform-title">LinkedIn</div>
+            <div class="rpt-banner" id="rptLiAuthBanner" style="display:none;">⚠ LinkedIn access token expired. Add LINKEDIN_CLIENT_ID / SECRET / REFRESH_TOKEN to backend/.env for auto-refresh.</div>
+
+            <div class="rpt-row">
+              <div class="rpt-mcard">
+                <div class="ct">Page Views</div>
+                <div class="cd">The total number of views of your page, across all tabs.</div>
+                <div class="cb">
+                  <div class="ce"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/><line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/></svg></div>
+                  <div><div class="cs">All Page Views</div><div class="cv" id="rptLiPageViews">--</div></div>
+                </div>
+                <div class="cf"><span class="cp" style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span><span class="cdate">04/01/2026 - 04/30/2026</span></div>
+              </div>
+              <div class="rpt-mcard">
+                <div class="ct">Likes</div>
+                <div class="cd">The total number of likes on all your updates.</div>
+                <div class="cb">
+                  <div class="ce"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/></svg></div>
+                  <div><div class="cs">Likes</div><div class="cv" id="rptLiLikes">--</div></div>
+                </div>
+                <div class="cf"><span class="cp" style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z"/></svg></span><span class="cdate">04/01/2026 - 04/30/2026</span></div>
+              </div>
+            </div>
+            <div class="rpt-row">
+              <div class="rpt-mcard">
+                <div class="ct">Unique Impressions</div>
+                <div class="cd">The number of unique members who saw your updates.</div>
+                <div class="cb">
+                  <div class="ce"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/></svg></div>
+                  <div><div class="cs">Unique impressions</div><div class="cv" id="rptLiUniqImp">--</div></div>
+                </div>
+                <div class="cf"><span class="cp" style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z"/></svg></span><span class="cdate">04/01/2026 - 04/30/2026</span></div>
+              </div>
+              <div class="rpt-mcard">
+                <div class="ct">Shares</div>
+                <div class="cd">The total number of shares on all your updates.</div>
+                <div class="cb">
+                  <div class="ce"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/></svg></div>
+                  <div><div class="cs">Shares</div><div class="cv" id="rptLiShares">--</div></div>
+                </div>
+                <div class="cf"><span class="cp" style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286z"/></svg></span><span class="cdate">04/01/2026 - 04/30/2026</span></div>
+              </div>
+            </div>
+
+            <div class="rpt-row">
+              <div>
+                <div class="rpt-sec-title">Engagement Over Time</div>
+                <div class="rpt-chart-legend"><span><span class="dot" style="background:#0A66C2;"></span>Likes</span><span><span class="dot" style="background:#10b981;"></span>Comments</span><span><span class="dot" style="background:#f59e0b;"></span>Shares</span></div>
+                <div class="rpt-chart"><canvas id="rptLiEngChart"></canvas></div>
+                <div class="rpt-chart-footer">04/01/2026 - 04/30/2026</div>
+              </div>
+              <div>
+                <div class="rpt-sec-title">Views Over Time</div>
+                <div class="rpt-chart-legend"><span><span class="dot" style="background:#0A66C2;"></span>All</span><span><span class="dot" style="background:#6366f1;"></span>Desktop</span><span><span class="dot" style="background:#10b981;"></span>Mobile</span></div>
+                <div class="rpt-chart"><canvas id="rptLiViewsChart"></canvas></div>
+                <div class="rpt-chart-footer">04/01/2026 - 04/30/2026</div>
+              </div>
+            </div>
+            <div class="rpt-row">
+              <div>
+                <div class="rpt-sec-title">Impressions Over Time</div>
+                <div class="rpt-chart-legend"><span><span class="dot" style="background:#0A66C2;"></span>Impressions</span><span><span class="dot" style="background:#8b5cf6;"></span>Unique</span></div>
+                <div class="rpt-chart"><canvas id="rptLiImpChart"></canvas></div>
+                <div class="rpt-chart-footer">04/01/2026 - 04/30/2026</div>
+              </div>
+              <div>
+                <div class="rpt-sec-title">Impressions vs Clicks</div>
+                <div class="rpt-chart-legend"><span><span class="dot" style="background:#0A66C2;"></span>Impressions</span><span><span class="dot" style="background:#ef4444;"></span>Clicks</span></div>
+                <div class="rpt-chart"><canvas id="rptLiImpClickChart"></canvas></div>
+                <div class="rpt-chart-footer">04/01/2026 - 04/30/2026</div>
+              </div>
+            </div>
+
+            <div class="rpt-blue-sub">Key Takeaways:</div>
+            <div class="rpt-takeaway" contenteditable="true" id="rptLiTakeaway"></div>
+
+            <!-- ═══ Instagram ═══ -->
+            <div class="rpt-platform-title">Instagram</div>
+
+            <div class="rpt-row">
+              <div class="rpt-mcard">
+                <div class="ct">Total Followers</div>
+                <div class="cb">
+                  <div class="ce"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/></svg></div>
+                  <div><div class="cs">Followers</div><div class="cv" id="rptIgFollowers">--</div></div>
+                </div>
+                <div class="cf"><span class="cp" style="background:#E4405F;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></span><span class="cdate">04/01/2026 - 04/30/2026</span></div>
+              </div>
+              <div class="rpt-mcard">
+                <div class="ct">Total Reach</div>
+                <div class="cb">
+                  <div class="ce"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/></svg></div>
+                  <div><div class="cs">Reach</div><div class="cv" id="rptIgReach">--</div></div>
+                </div>
+                <div class="cf"><span class="cp" style="background:#E4405F;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919z"/></svg></span><span class="cdate">04/01/2026 - 04/30/2026</span></div>
+              </div>
+            </div>
+
+            <div class="rpt-row">
+              <div>
+                <div class="rpt-sec-title">General Performance</div>
+                <table class="rpt-kv">
+                  <tr><td class="k">Views</td><td class="v" id="rptIgViews">--</td></tr>
+                  <tr><td class="k">New followers</td><td class="v" id="rptIgNewFollowers">--</td></tr>
+                  <tr><td class="k">Reach</td><td class="v" id="rptIgReachKV">--</td></tr>
+                </table>
+              </div>
+              <div>
+                <div class="rpt-sec-title">Reactions</div>
+                <table class="rpt-kv">
+                  <tr><td class="k">Likes</td><td class="v" id="rptIgLikes">--</td></tr>
+                  <tr><td class="k">Saved</td><td class="v" id="rptIgSaved">--</td></tr>
+                  <tr><td class="k">Comments</td><td class="v" id="rptIgComments">--</td></tr>
+                  <tr><td class="k">Shares</td><td class="v" id="rptIgSharesCount">--</td></tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="rpt-row">
+              <div style="flex:1 1 100%;">
+                <div class="rpt-sec-title">Reach / Engagement</div>
+                <div class="rpt-chart-legend"><span><span class="dot" style="background:#1e293b;"></span>Reach</span><span><span class="dot" style="background:#E4405F;"></span>Engagement</span></div>
+                <div class="rpt-chart"><canvas id="rptIgReachChart"></canvas></div>
+                <div class="rpt-chart-footer">04/01/2026 - 04/30/2026</div>
+              </div>
+            </div>
+
+            <div class="rpt-row">
+              <div class="rpt-mcard">
+                <div class="ct">Account New Posts</div>
+                <div class="cb">
+                  <div class="ce"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/></svg></div>
+                  <div><div class="cs">New posts</div><div class="cv" id="rptIgNewPosts">--</div></div>
+                </div>
+                <div class="cf"><span class="cp" style="background:#E4405F;"></span><span class="cdate">04/01/2026 - 04/30/2026</span></div>
+              </div>
+              <div></div>
+            </div>
+
+            <div class="rpt-posts-title">Top Performing Content</div>
+            <div class="rpt-post-grid" id="rptIgTopMedia"></div>
+
+            <div class="rpt-posts-title">Reels Performance</div>
+            <table class="rpt-reels rpt-sortable" id="rptIgReelsTable">
+              <thead><tr>
+                <th data-sort="date">Date</th>
+                <th data-sort="reach"      class="num">Reach</th>
+                <th data-sort="shares"     class="num">Shares</th>
+                <th data-sort="plays"      class="num">Plays</th>
+                <th data-sort="engagement" class="num">Engagement</th>
+                <th data-sort="likes"      class="num">Likes</th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+
+            <div class="rpt-blue-sub">Key Takeaways:</div>
+            <div class="rpt-takeaway" contenteditable="true" id="rptIgTakeaway"></div>
+
+            <!-- ═══ Custom Blocks ═══ -->
+            <div class="rpt-blocks-section" id="rptCustomBlocks">
+              <div class="rpt-blocks-header">
+                <div class="rpt-blocks-title">Custom Blocks</div>
+                <button id="rptAddBlockBtn" class="rpt-blocks-add">+ Add Block</button>
+              </div>
+              <div class="rpt-blocks-grid" id="rptBlocksGrid">
+                <!-- user-added blocks injected here -->
+              </div>
+              <div class="rpt-blocks-empty" id="rptBlocksEmpty">
+                <span>No custom blocks yet. Click <strong>+ Add Block</strong> to insert a screenshot, note, metric, or highlight box anywhere in this report.</span>
+              </div>
+            </div>
+
+            <!-- ═══ Apple Podcasts & Spotify ═══ -->
+            <div class="rpt-highlight">
+              <div class="rpt-highlight-title">Apple Podcasts and Spotify Analysis</div>
+
+              <!-- Per-app metric cards (manually editable — Captivate API doesn't expose this split) -->
+              <div style="font-size:11px;color:#64748b;margin:0 0 8px;font-style:italic;">App-level downloads aren't exposed via Captivate's API. Click any value below to enter the number from your Captivate dashboard. Saved per month.</div>
+              <div class="rpt-row4" style="margin-bottom:14px;">
+                <div class="rpt-yt-card">
+                  <div class="label">Apple Podcasts (downloads)</div>
+                  <div class="value" id="rptPdAppleDownloads" contenteditable="true">—</div>
+                </div>
+                <div class="rpt-yt-card">
+                  <div class="label">Spotify (downloads)</div>
+                  <div class="value" id="rptPdSpotifyDownloads" contenteditable="true">—</div>
+                </div>
+                <div class="rpt-yt-card">
+                  <div class="label">Apple share</div>
+                  <div class="value" id="rptPdAppleShare" contenteditable="true">—</div>
+                </div>
+                <div class="rpt-yt-card">
+                  <div class="label">Spotify share</div>
+                  <div class="value" id="rptPdSpotifyShare" contenteditable="true">—</div>
+                </div>
+              </div>
+
+              <div class="rpt-highlight-text" contenteditable="true" id="rptPodcastNotes">
+                <ol id="rptPodcastNotesOl">
+                  <li>Loading Captivate data…</li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- ═══ Work Highlights (now at bottom) ═══ -->
+            <div class="rpt-highlight">
+              <div class="rpt-highlight-title">Work Highlights</div>
+              <div class="rpt-highlight-text" contenteditable="true" id="rptWorkHighlights">
+                <ul>
+                  <li>Click to edit — list shorts created, podcasts published, designs, research, engagement work…</li>
+                </ul>
+              </div>
+            </div>
+
+          </div><!-- /rpt-page -->
+
+          <!-- ─── Floating Rich-Text Toolbar ─────────────────────────────── -->
+          <div id="rptFormatBar" class="rpt-fmtbar" style="display:none;" contenteditable="false">
+            <button type="button" data-cmd="decreaseFontSize"   title="Decrease text size">A−</button>
+            <button type="button" data-cmd="increaseFontSize"   title="Increase text size">A+</button>
+            <div class="rpt-fmt-sep"></div>
+            <button type="button" data-cmd="bold"              title="Bold (Ctrl+B)"><b>B</b></button>
+            <button type="button" data-cmd="italic"            title="Italic (Ctrl+I)"><i>I</i></button>
+            <button type="button" data-cmd="underline"         title="Underline (Ctrl+U)"><u>U</u></button>
+            <div class="rpt-fmt-sep"></div>
+            <button type="button" data-cmd="insertUnorderedList" title="Bullet list">•</button>
+            <button type="button" data-cmd="insertOrderedList"   title="Numbered list">1.</button>
+            <div class="rpt-fmt-sep"></div>
+            <button type="button" data-cmd="color" title="Text color" class="rpt-fmt-color-btn">
+              <span class="rpt-fmt-color-swatch" style="background:#1e293b;"></span>
+              <span style="font-size:9px;">▾</span>
+            </button>
+            <div id="rptFormatColorPop" class="rpt-fmt-colors" style="display:none;">
+              <button type="button" data-color="#1e293b" style="background:#1e293b;"></button>
+              <button type="button" data-color="#475569" style="background:#475569;"></button>
+              <button type="button" data-color="#ef4444" style="background:#ef4444;"></button>
+              <button type="button" data-color="#f97316" style="background:#f97316;"></button>
+              <button type="button" data-color="#eab308" style="background:#eab308;"></button>
+              <button type="button" data-color="#22c55e" style="background:#22c55e;"></button>
+              <button type="button" data-color="#0ea5e9" style="background:#0ea5e9;"></button>
+              <button type="button" data-color="#2563eb" style="background:#2563eb;"></button>
+              <button type="button" data-color="#8b5cf6" style="background:#8b5cf6;"></button>
+              <button type="button" data-color="#ec4899" style="background:#ec4899;"></button>
+              <button type="button" data-color="#ffffff" style="background:#ffffff;border:1px solid #cbd5e1;"></button>
+            </div>
+          </div>
+
+          <!-- ─── Add Block Modal ───────────────────────────────────────── -->
+          <div id="rptAddBlockModal" class="rpt-block-modal" style="display:none;">
+            <div class="rpt-block-modal-backdrop"></div>
+            <div class="rpt-block-modal-card">
+              <div class="rpt-block-modal-head">
+                <h3>Add a Block</h3>
+                <button class="rpt-block-modal-close" id="rptAddBlockCancel">×</button>
+              </div>
+              <div class="rpt-block-modal-step">
+                <div class="rpt-block-modal-label">1. Choose block size</div>
+                <div class="rpt-block-size-row">
+                  <button class="rpt-block-size" data-size="small">
+                    <div class="rpt-size-preview"><div style="width:33%;"></div></div>
+                    <div>Small</div>
+                    <div class="rpt-size-sub">1/3 width</div>
+                  </button>
+                  <button class="rpt-block-size" data-size="medium">
+                    <div class="rpt-size-preview"><div style="width:50%;"></div></div>
+                    <div>Medium</div>
+                    <div class="rpt-size-sub">1/2 width</div>
+                  </button>
+                  <button class="rpt-block-size" data-size="large">
+                    <div class="rpt-size-preview"><div style="width:100%;"></div></div>
+                    <div>Large</div>
+                    <div class="rpt-size-sub">Full width</div>
+                  </button>
+                </div>
+              </div>
+              <div class="rpt-block-modal-step">
+                <div class="rpt-block-modal-label">2. Choose content type</div>
+                <div class="rpt-block-type-row">
+                  <button class="rpt-block-type" data-type="image"><span class="rpt-bt-icon">🖼</span><div>Image / Screenshot</div></button>
+                  <button class="rpt-block-type" data-type="notes"><span class="rpt-bt-icon">📝</span><div>Notes</div></button>
+                  <button class="rpt-block-type" data-type="metric"><span class="rpt-bt-icon">📊</span><div>Metric</div></button>
+                  <button class="rpt-block-type" data-type="highlight"><span class="rpt-bt-icon">⭐</span><div>Highlight</div></button>
+                  <button class="rpt-block-type" data-type="heading"><span class="rpt-bt-icon">🅷</span><div>Heading</div></button>
+                  <button class="rpt-block-type" data-type="divider"><span class="rpt-bt-icon">—</span><div>Divider</div></button>
+                  <button class="rpt-block-type" data-type="spacer"><span class="rpt-bt-icon">⇕</span><div>Blank Space</div></button>
+                </div>
+              </div>
+              <div class="rpt-block-modal-foot">
+                <button id="rptAddBlockConfirm" class="rpt-block-confirm" disabled>Add Block</button>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
     </main>
   </div>
 
@@ -1813,9 +2658,9 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/api.js"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/dashboard.js"></script>
+  <script src="js/api.js?v=43"></script>
+  <script src="js/charts.js?v=43"></script>
+  <script src="js/dashboard.js?v=43"></script>
 </body>
 
 </html>

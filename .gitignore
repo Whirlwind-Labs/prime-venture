@@ -1,1 +1,6 @@
 nul
+.gstack/
+
+*.tar.gz
+*.log
+node_modules/

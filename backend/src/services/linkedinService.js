@@ -1,15 +1,72 @@
 const axios = require('axios');
 const config = require('../config/env');
 
-const api = axios.create({
-    baseURL: 'https://api.linkedin.com/v2',
-    headers: {
-        'Authorization': `Bearer ${config.LINKEDIN_ACCESS_TOKEN}`,
+// In-memory token cache. Starts from env, gets replaced on refresh.
+let _accessToken = config.LINKEDIN_ACCESS_TOKEN;
+let _refreshing = null;
+
+function _baseHeaders() {
+    return {
+        'Authorization': `Bearer ${_accessToken}`,
         'X-Restli-Protocol-Version': '2.0.0',
         'LinkedIn-Version': '202401',
         'Content-Type': 'application/json'
+    };
+}
+
+async function _refreshAccessToken() {
+    if (_refreshing) return _refreshing;
+    if (!config.LINKEDIN_CLIENT_ID || !config.LINKEDIN_CLIENT_SECRET || !config.LINKEDIN_REFRESH_TOKEN) {
+        throw new Error('LinkedIn refresh requires LINKEDIN_CLIENT_ID, LINKEDIN_CLIENT_SECRET, and LINKEDIN_REFRESH_TOKEN in .env');
     }
-});
+    _refreshing = (async () => {
+        try {
+            const params = new URLSearchParams({
+                grant_type:    'refresh_token',
+                refresh_token: config.LINKEDIN_REFRESH_TOKEN,
+                client_id:     config.LINKEDIN_CLIENT_ID,
+                client_secret: config.LINKEDIN_CLIENT_SECRET
+            });
+            const r = await axios.post('https://www.linkedin.com/oauth/v2/accessToken', params.toString(), {
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                timeout: 15000
+            });
+            const newToken = r.data?.access_token;
+            if (!newToken) throw new Error('LinkedIn refresh: no access_token in response');
+            _accessToken = newToken;
+            console.log('[LinkedIn] Access token refreshed; expires_in', r.data.expires_in);
+            return newToken;
+        } finally {
+            _refreshing = null;
+        }
+    })();
+    return _refreshing;
+}
+
+// Wrapper that auto-refreshes on 401 and retries once
+async function liGet(path, opts = {}) {
+    const url  = path.startsWith('http') ? path : 'https://api.linkedin.com/v2' + path;
+    try {
+        return await axios.get(url, { headers: _baseHeaders(), ...opts });
+    } catch (err) {
+        if (err.response?.status === 401) {
+            try {
+                await _refreshAccessToken();
+                return await axios.get(url, { headers: _baseHeaders(), ...opts });
+            } catch (refreshErr) {
+                // Surface a useful message to callers
+                const msg = refreshErr.response?.data?.error_description || refreshErr.message;
+                const e = new Error(`LinkedIn token expired and refresh failed: ${msg}`);
+                e.response = refreshErr.response;
+                throw e;
+            }
+        }
+        throw err;
+    }
+}
+
+// Backwards-compatibility: callers in this file used `api.get(path, opts)` — keep the same shape.
+const api = { get: liGet };
 
 class LinkedInService {
     // Get organization overview

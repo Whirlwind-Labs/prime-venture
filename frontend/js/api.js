@@ -2,7 +2,11 @@
  * API Client for Social Media Analytics Dashboard
  */
 
-const API_BASE_URL = '/api';
+// In prod, frontend and API share a host (/api is proxied by nginx).
+// In local dev (npx serve on :3000), point directly at the backend on :3001.
+const API_BASE_URL = (location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+    ? `http://${location.hostname}:3001/api`
+    : '/api';
 
 class ApiClient {
     constructor() {
@@ -219,6 +223,29 @@ class ApiClient {
     }
 
     // ========================================
+    // Twitter / X
+    // ========================================
+
+    async getTwitterAccount() {
+        return this.request('/twitter/account');
+    }
+
+    async getTwitterTweets(limit = 25) {
+        return this.request(`/twitter/tweets?limit=${limit}`);
+    }
+
+    async getTwitterAnalytics(startDate, endDate) {
+        const params = new URLSearchParams();
+        if (startDate) params.append('startDate', startDate);
+        if (endDate) params.append('endDate', endDate);
+        return this.request(`/twitter/analytics?${params}`);
+    }
+
+    async getTwitterInsights() {
+        return this.request('/twitter/insights');
+    }
+
+    // ========================================
     // Comparison
     // ========================================
 
@@ -299,6 +326,17 @@ class ApiClient {
 
     async getCaptivateUser() {
         return this.request('/captivate/user');
+    }
+
+    // ========================================
+    // AI (Gemini)
+    // ========================================
+
+    async getAIInsight(payload) {
+        return this.request('/ai/insight', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
     }
 
     // ========================================

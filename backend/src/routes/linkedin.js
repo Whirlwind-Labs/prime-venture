@@ -1,6 +1,16 @@
 const express = require('express');
 const router = express.Router();
 const linkedinService = require('../services/linkedinService');
+const config = require('../config/env');
+
+// Quick status — used by the report's status panel
+router.get('/auth-status', (req, res) => {
+    res.json({
+        hasAccessToken:   !!config.LINKEDIN_ACCESS_TOKEN,
+        hasRefreshConfig: !!(config.LINKEDIN_CLIENT_ID && config.LINKEDIN_CLIENT_SECRET && config.LINKEDIN_REFRESH_TOKEN),
+        organizationId:   config.LINKEDIN_ORGANIZATION_ID || null
+    });
+});
 
 // Get organization overview
 router.get('/overview', async (req, res) => {

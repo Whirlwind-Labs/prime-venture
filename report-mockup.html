@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<title>Prime VP - Social Media Report - April 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; color: #1e293b; background: #f5f5f5; }
+  .page { width: 719px; min-height: 9645px; margin: 0 auto; background: #fff; padding: 40px 50px; position: relative; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
+  .top h1 { font-size: 28px; font-weight: 700; color: #0f172a; letter-spacing: -0.5px; }
+  .top .sub  { font-size: 11px; color: #475569; margin-top: 4px; }
+  .top-right { text-align: right; font-size: 11px; }
+  .date-label { font-weight: 600; color: #1e293b; }
+  .date-range { color: #475569; margin-top: 2px; }
+  .social-icons { margin-top: 8px; display: flex; gap: 5px; justify-content: flex-end; }
+  .social-icons span { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+
+  .platform-title { text-align: center; font-size: 18px; font-weight: 500; color: #1e293b; margin: 40px 0 22px; }
+  .blue-sub { font-size: 13px; font-weight: 600; color: #2563eb; font-style: italic; margin: 16px 0 12px; }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 22px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+  .row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+  .row-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 16px; }
+
+  .metric-card { }
+  .card-title { font-size: 12.5px; font-weight: 600; color: #1e293b; margin-bottom: 4px; }
+  .card-desc { font-size: 10px; color: #64748b; line-height: 1.4; margin-bottom: 6px; }
+  .card-body { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+  .eye-icon { flex-shrink: 0; }
+  .card-sublabel { font-size: 11px; color: #64748b; margin-bottom: 2px; }
+  .card-value { font-size: 26px; font-weight: 500; color: #1e293b; line-height: 1; }
+  .card-value .delta { font-size: 11px; font-weight: 600; margin-left: 6px; vertical-align: middle; }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 6px; border-top: 1px solid #e2e8f0; }
+  .card-platform { width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+  .card-date { font-size: 9.5px; color: #94a3b8; }
+
+  .kv-table { width: 100%; border-collapse: collapse; }
+  .kv-table tr { border-bottom: 1px solid #e2e8f0; }
+  .kv-table tr:last-child { border-bottom: none; }
+  .kv-table td { padding: 7px 4px; font-size: 11.5px; vertical-align: middle; }
+  .kv-k { color: #475569; font-weight: 500; display: flex; align-items: center; gap: 7px; }
+  .kv-k::before { content: ''; display: inline-block; width: 12px; height: 12px; border: 1.5px solid #1e293b; border-radius: 50%; flex-shrink: 0; }
+  .kv-v { color: #1e293b; font-weight: 600; text-align: right; }
+
+  .sec-title { font-size: 12px; font-weight: 600; color: #1e293b; margin-bottom: 8px; }
+
+  .chart-box { height: 160px; padding: 4px 0; }
+  .chart-box-tall { height: 200px; padding: 4px 0; }
+  .chart-legend { font-size: 10px; color: #475569; margin-bottom: 4px; display: flex; gap: 10px; }
+  .chart-legend .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+  .chart-footer { text-align: right; font-size: 9px; color: #94a3b8; margin-top: 2px; }
+
+  .yt-views-block { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; margin-bottom: 12px; }
+  .yt-summary-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .yt-summary-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px 12px; }
+  .yt-summary-card .label { font-size: 10px; color: #475569; }
+  .yt-summary-card .value { font-size: 20px; font-weight: 600; color: #1e293b; margin-top: 2px; }
+  .yt-summary-card .value .delta { font-size: 10px; font-weight: 500; margin-left: 6px; }
+
+  .yt-top-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+  .yt-top-table th { background: transparent; font-size: 9.5px; font-weight: 500; color: #64748b; padding: 6px 4px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+  .yt-top-table th:nth-child(3), .yt-top-table th:nth-child(4) { text-align: right; }
+  .yt-top-table td { padding: 8px 4px; font-size: 10.5px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  .yt-top-table .yt-rank { width: 20px; color: #94a3b8; font-weight: 500; }
+  .yt-top-table .yt-title { color: #1e293b; font-weight: 500; line-height: 1.3; }
+  .yt-top-table .yt-date { color: #94a3b8; font-size: 9.5px; margin-top: 2px; }
+  .yt-top-table .yt-num { text-align: right; font-size: 10.5px; color: #1e293b; }
+
+  .takeaway-box { font-size: 12px; color: #1e293b; line-height: 1.6; padding: 10px 0; outline: none; }
+  .takeaway-box ol { padding-left: 22px; margin: 4px 0; }
+  .takeaway-box ol li { margin-bottom: 4px; }
+
+  .placeholder-box { font-size: 11px; color: #94a3b8; font-style: italic; padding: 12px; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 6px; text-align: center; }
+
+  .top-posts-title { font-size: 12.5px; font-weight: 600; color: #1e293b; margin: 22px 0 10px; }
+  .post-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .post-card .post-img { background: #f1f5f9; width: 100%; aspect-ratio: 4/3; border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+  .post-card .post-img img { width: 100%; height: 100%; object-fit: cover; }
+  .no-img { width: 100%; height: 100%; background: #e2e8f0; }
+  .post-msg { font-size: 10px; color: #1e293b; line-height: 1.4; margin-bottom: 6px; min-height: 28px; }
+  .post-metrics-table { width: 100%; border-collapse: collapse; }
+  .post-metrics-table th { font-size: 9px; font-weight: 500; color: #475569; padding: 4px 2px; border-bottom: 1px solid #2563eb; text-align: left; }
+  .post-metrics-table td { font-size: 11px; color: #1e293b; font-weight: 600; padding: 4px 2px; }
+
+  .reels-table { width: 100%; border-collapse: collapse; }
+  .reels-table th { font-size: 9px; font-weight: 500; color: #475569; padding: 6px 4px; border-bottom: 1.5px solid #2563eb; text-align: left; }
+  .reels-table th.num { text-align: right; }
+  .reels-table td { font-size: 10.5px; padding: 6px 4px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  .reels-table td.num { text-align: right; }
+  .reels-table .reel-date { color: #1e293b; font-weight: 500; }
+  .reels-table .reel-msg { color: #64748b; font-weight: 400; font-size: 10px; }
+
+  .empty { text-align: center; color: #94a3b8; font-style: italic; padding: 14px; }
+  .empty-card { grid-column: 1/-1; text-align: center; color: #94a3b8; font-style: italic; padding: 16px; background: #f8fafc; border-radius: 6px; }
+
+  .highlight-block { margin-top: 30px; padding-top: 16px; border-top: 1.5px solid #2563eb; }
+  .highlight-title { font-size: 14px; font-weight: 600; font-style: italic; color: #2563eb; margin-bottom: 10px; }
+  .highlight-text { font-size: 12px; color: #1e293b; line-height: 1.65; padding: 0 4px; outline: none; }
+  .highlight-text ol { padding-left: 22px; }
+  .highlight-text ol li { margin-bottom: 6px; }
+  .highlight-text ul { list-style: none; padding-left: 0; }
+  .highlight-text ul li { position: relative; padding-left: 14px; margin-bottom: 4px; }
+  .highlight-text ul li::before { content: '~'; position: absolute; left: 0; color: #475569; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="top">
+    <div>
+      <h1>Prime VP</h1>
+      <div class="sub">April 2026 - Social Media Report</div>
+    </div>
+    <div class="top-right">
+      <div class="date-label">Date Period</div>
+      <div class="date-range">04/01/2026 - 04/30/2026</div>
+      <div class="date-range">Duration: 30 days</div>
+      <div class="social-icons">
+        <span style="background:#1877F2;"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></span>
+        <span style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+        <span style="background:#FF0000;"><svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
+        <span style="background:linear-gradient(45deg,#fdf497,#fd5949,#d6249f,#285AEB);"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── YouTube ─── -->
+  <div class="platform-title">YouTube</div>
+
+  <div class="blue-sub">Views Overview:</div>
+  <div class="yt-views-block">
+    <div class="yt-summary-row">
+      <div class="yt-summary-card">
+        <div class="label">Views</div>
+        <div class="value">3,563</div>
+      </div>
+      <div class="yt-summary-card">
+        <div class="label">Watch time (hours)</div>
+        <div class="value">14.1</div>
+      </div>
+      <div class="yt-summary-card">
+        <div class="label">Subscribers</div>
+        <div class="value">+0</div>
+      </div>
+    </div>
+    <div class="chart-box"><canvas id="ytOverviewChart"></canvas></div>
+    <table class="yt-top-table">
+        <thead><tr><th></th><th>Content</th><th>Average view duration</th><th>Views</th></tr></thead>
+        <tbody><tr>
+            <td class="yt-rank">1</td>
+            <td>
+                <div class="yt-title">How Sushant Junnarkar Faced the Toughest Call with Just ₹9,0</div>
+                <div class="yt-date">2026-04-02</div>
+            </td>
+            <td class="yt-num">—</td>
+            <td class="yt-num">1,552</td>
+        </tr><tr>
+            <td class="yt-rank">2</td>
+            <td>
+                <div class="yt-title">The System Behind 15 Second Order Picking | Quick Commerce E</div>
+                <div class="yt-date">2026-04-16</div>
+            </td>
+            <td class="yt-num">—</td>
+            <td class="yt-num">917</td>
+        </tr><tr>
+            <td class="yt-rank">3</td>
+            <td>
+                <div class="yt-title">Inside the Dark Stores Behind Blinkit & Zepto | How 10 Minut</div>
+                <div class="yt-date">2026-04-10</div>
+            </td>
+            <td class="yt-num">—</td>
+            <td class="yt-num">912</td>
+        </tr><tr>
+            <td class="yt-rank">4</td>
+            <td>
+                <div class="yt-title">The Truth About Why Founders Fail Early | Sushant Junnarkar</div>
+                <div class="yt-date">2026-04-03</div>
+            </td>
+            <td class="yt-num">—</td>
+            <td class="yt-num">828</td>
+        </tr><tr>
+            <td class="yt-rank">5</td>
+            <td>
+                <div class="yt-title">The Psychology of Exceptional Founders | Dr. Julie Gurner, E</div>
+                <div class="yt-date">2026-04-23</div>
+            </td>
+            <td class="yt-num">—</td>
+            <td class="yt-num">265</td>
+        </tr></tbody>
+    </table>
+  </div>
+
+  <div class="blue-sub">Key Takeaways:</div>
+  <div class="takeaway-box" contenteditable="true"><ol><li>The channel recorded 3,563 views in April 2026.</li><li>Total watch time reached 14.1 hours.</li><li>Net subscriber change: +0.</li></ol></div>
+
+  <div class="blue-sub">Video Views (Content)</div>
+  <div class="yt-views-block">
+    <div class="yt-summary-row" style="grid-template-columns:repeat(4,1fr);">
+      <div class="yt-summary-card"><div class="label">Views</div><div class="value">4,274</div></div>
+      <div class="yt-summary-card"><div class="label">Impressions</div><div class="value">—</div></div>
+      <div class="yt-summary-card"><div class="label">CTR</div><div class="value">—</div></div>
+      <div class="yt-summary-card"><div class="label">Avg view duration</div><div class="value">—</div></div>
+    </div>
+    <div class="chart-box"><canvas id="ytLongChart"></canvas></div>
+    <div class="placeholder-box" style="margin-top:8px;">YouTube Data API exposes views/likes/comments/watch-time per video; impressions, CTR, and per-period avg view duration require YouTube Analytics API per-video reports (not yet wired in backend).</div>
+  </div>
+
+  <div class="blue-sub">Key Takeaways:</div>
+  <div class="takeaway-box" contenteditable="true"><ol><li>Long-form videos in April recorded 4,274 views across 12 uploads.</li><li>Impressions / CTR / avg view duration not exposed by current backend integration.</li></ol></div>
+
+  <div class="blue-sub">Shorts Views (Content)</div>
+  <div class="yt-views-block">
+    <div class="yt-summary-row" style="grid-template-columns:repeat(4,1fr);">
+      <div class="yt-summary-card"><div class="label">Views</div><div class="value">1,760</div></div>
+      <div class="yt-summary-card"><div class="label">Engaged views</div><div class="value">—</div></div>
+      <div class="yt-summary-card"><div class="label">Likes</div><div class="value">12</div></div>
+      <div class="yt-summary-card"><div class="label">Published</div><div class="value">2</div></div>
+    </div>
+    <div class="chart-box"><canvas id="ytShortsChart"></canvas></div>
+  </div>
+
+  <div class="blue-sub">Key Takeaways:</div>
+  <div class="takeaway-box" contenteditable="true"><ol><li>The channel recorded 1,760 total Shorts views from 2 uploads in April.</li><li>12 likes from Shorts content.</li><li>A breakdown by content series (Sushant Junnarkar, Inamo, Dr. Julie Gurner, etc.) is editable — fill in here.</li></ol></div>
+
+  <div class="blue-sub">Audience Analysis for March</div>
+  <div class="placeholder-box">YouTube Analytics audience-type (new/casual/regular) dimension not yet wired in backend. Edit narrative directly in the Key Takeaways below.</div>
+
+  <div class="blue-sub">Audience Analysis for April</div>
+  <div class="placeholder-box">YouTube Analytics audience-type dimension not yet wired in backend. Edit narrative directly in the Key Takeaways below.</div>
+
+  <div class="blue-sub">Key Takeaways:</div>
+  <div class="takeaway-box" contenteditable="true"><p><strong>1. New Viewers:</strong></p><ul><li>(editable) New viewers continued to dominate in April, contributing roughly ~85% of total viewership…</li></ul><p style="margin-top:8px;"><strong>2. Casual Viewers:</strong></p><ul><li>(editable) Casual viewers showed weak retention in April…</li></ul><p style="margin-top:8px;"><strong>3. Regular Viewers:</strong></p><ul><li>(editable) Regular viewers stayed consistent in April…</li></ul></div>
+
+  <!-- ─── X (Twitter) ─── -->
+  <div class="platform-title">X (Twitter)</div>
+  <div class="placeholder-box" style="margin-bottom:14px;">⚠ Twitter bearer token not configured on backend — values below are mock fallback data. Add a valid X bearer token to enable live numbers.</div>
+
+  <div class="row-5">
+    <div class="yt-summary-card"><div class="label">Verified followers</div><div class="value">18,420 <span class="delta" style="color:#16a34a;">+76</span></div></div>
+    <div class="yt-summary-card"><div class="label">Impressions</div><div class="value">85,190 <span class="delta" style="color:#16a34a;">+79%</span></div></div>
+    <div class="yt-summary-card"><div class="label">Engagement rate</div><div class="value">4.06% <span class="delta" style="color:#16a34a;">+0.9%</span></div></div>
+    <div class="yt-summary-card"><div class="label">Engagements</div><div class="value">4,029 <span class="delta" style="color:#16a34a;">+91%</span></div></div>
+    <div class="yt-summary-card"><div class="label">Profile visits</div><div class="value">— <span class="delta" style="color:#94a3b8;">n/a</span></div></div>
+  </div>
+  <div class="row-5">
+    <div class="yt-summary-card"><div class="label">Replies</div><div class="value">385</div></div>
+    <div class="yt-summary-card"><div class="label">Likes</div><div class="value">2,480</div></div>
+    <div class="yt-summary-card"><div class="label">Reposts</div><div class="value">513</div></div>
+    <div class="yt-summary-card"><div class="label">Bookmarks</div><div class="value">569</div></div>
+    <div class="yt-summary-card"><div class="label">Shares (quotes)</div><div class="value">82</div></div>
+  </div>
+
+  <div class="blue-sub">Key Takeaways:</div>
+  <div class="takeaway-box" contenteditable="true"><ol><li>(editable) The account recorded X impressions, reflecting a Y% change vs the previous month.</li><li>(editable) Engagement spike was driven by specific posts during the month.</li><li>(editable) Profile-visits trend commentary.</li></ol></div>
+
+  <!-- ─── LinkedIn ─── -->
+  <div class="platform-title">LinkedIn</div>
+  <div class="placeholder-box" style="margin-bottom:14px;">⚠ LinkedIn access token expired. Refresh with LINKEDIN_CLIENT_ID / SECRET / REFRESH_TOKEN in backend/.env to populate.</div>
+
+  <div class="row">
+    <div class="metric-card">
+        <div class="card-title">Page Views</div>
+        <div class="card-desc">The total number of views of your page, across all tabs.</div>
+        <div class="card-body">
+            <div class="eye-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/>
+        <line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/>
+        <line x1="12" y1="2" x2="12" y2="0"/></svg></div>
+            <div class="card-value-block">
+                <div class="card-sublabel">All Page Views</div>
+                <div class="card-value">—</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-platform" style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+            <span class="card-date">04/01/2026 - 04/30/2026</span>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="card-title">Likes</div>
+        <div class="card-desc">The total number of likes on all your updates.</div>
+        <div class="card-body">
+            <div class="eye-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/>
+        <line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/>
+        <line x1="12" y1="2" x2="12" y2="0"/></svg></div>
+            <div class="card-value-block">
+                <div class="card-sublabel">Likes</div>
+                <div class="card-value">—</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-platform" style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+            <span class="card-date">04/01/2026 - 04/30/2026</span>
+        </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="metric-card">
+        <div class="card-title">Unique Impressions</div>
+        
+        <div class="card-body">
+            <div class="eye-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/>
+        <line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/>
+        <line x1="12" y1="2" x2="12" y2="0"/></svg></div>
+            <div class="card-value-block">
+                <div class="card-sublabel">Unique impressions</div>
+                <div class="card-value">—</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-platform" style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+            <span class="card-date">04/01/2026 - 04/30/2026</span>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="card-title">Shares</div>
+        <div class="card-desc">The total number of shares on all your updates.</div>
+        <div class="card-body">
+            <div class="eye-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/>
+        <line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/>
+        <line x1="12" y1="2" x2="12" y2="0"/></svg></div>
+            <div class="card-value-block">
+                <div class="card-sublabel">Shares</div>
+                <div class="card-value">—</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-platform" style="background:#0A66C2;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></span>
+            <span class="card-date">04/01/2026 - 04/30/2026</span>
+        </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="sec-title">Engagement Over Time</div>
+      <div class="chart-legend"><span><span class="dot" style="background:#0A66C2;"></span>Likes</span><span><span class="dot" style="background:#10b981;"></span>Comments</span><span><span class="dot" style="background:#f59e0b;"></span>Shares</span></div>
+      <div class="chart-box"><canvas id="liEngChart"></canvas></div>
+      <div class="chart-footer">04/01/2026 - 04/30/2026</div>
+    </div>
+    <div>
+      <div class="sec-title">Views Over Time</div>
+      <div class="chart-legend"><span><span class="dot" style="background:#0A66C2;"></span>All page views</span><span><span class="dot" style="background:#6366f1;"></span>Desktop</span><span><span class="dot" style="background:#10b981;"></span>Mobile</span></div>
+      <div class="chart-box"><canvas id="liViewsChart"></canvas></div>
+      <div class="chart-footer">04/01/2026 - 04/30/2026</div>
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <div class="sec-title">Impressions Over Time</div>
+      <div class="chart-legend"><span><span class="dot" style="background:#0A66C2;"></span>Impression count</span><span><span class="dot" style="background:#8b5cf6;"></span>Unique impressions</span></div>
+      <div class="chart-box"><canvas id="liImpChart"></canvas></div>
+      <div class="chart-footer">04/01/2026 - 04/30/2026</div>
+    </div>
+    <div>
+      <div class="sec-title">Impressions VS Clicks Over Time</div>
+      <div class="chart-legend"><span><span class="dot" style="background:#0A66C2;"></span>Impression count</span><span><span class="dot" style="background:#ef4444;"></span>Click count</span></div>
+      <div class="chart-box"><canvas id="liImpClickChart"></canvas></div>
+      <div class="chart-footer">04/01/2026 - 04/30/2026</div>
+    </div>
+  </div>
+
+  <!-- ─── Instagram ─── -->
+  <div class="platform-title">Instagram</div>
+
+  <div class="row">
+    <div class="metric-card">
+        <div class="card-title">Total Followers</div>
+        
+        <div class="card-body">
+            <div class="eye-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/>
+        <line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/>
+        <line x1="12" y1="2" x2="12" y2="0"/></svg></div>
+            <div class="card-value-block">
+                <div class="card-sublabel">Followers</div>
+                <div class="card-value">601</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-platform" style="background:#E4405F;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></span>
+            <span class="card-date">04/01/2026 - 04/30/2026</span>
+        </div>
+    </div>
+    <div class="metric-card">
+        <div class="card-title">Total Reach</div>
+        
+        <div class="card-body">
+            <div class="eye-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/>
+        <line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/>
+        <line x1="12" y1="2" x2="12" y2="0"/></svg></div>
+            <div class="card-value-block">
+                <div class="card-sublabel">Reach</div>
+                <div class="card-value">2,663</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-platform" style="background:#E4405F;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></span>
+            <span class="card-date">04/01/2026 - 04/30/2026</span>
+        </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <div class="card-title">General Performance</div>
+      <table class="kv-table"><tbody><tr><td class="kv-k">Views</td><td class="kv-v">4,677</td></tr><tr><td class="kv-k">Engagement rate</td><td class="kv-v">0.92%</td></tr><tr><td class="kv-k">New followers</td><td class="kv-v">—</td></tr><tr><td class="kv-k">Reach</td><td class="kv-v">2,663</td></tr></tbody></table>
+      <div class="card-date" style="text-align:right;margin-top:4px;">04/01/2026 - 04/30/2026</div>
+    </div>
+    <div>
+      <div class="card-title">Reactions</div>
+      <table class="kv-table"><tbody><tr><td class="kv-k">Likes</td><td class="kv-v">13</td></tr><tr><td class="kv-k">Saved</td><td class="kv-v">1</td></tr><tr><td class="kv-k">Comments</td><td class="kv-v">0</td></tr><tr><td class="kv-k">Shares</td><td class="kv-v">4</td></tr></tbody></table>
+      <div class="card-date" style="text-align:right;margin-top:4px;">04/01/2026 - 04/30/2026</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="metric-card">
+        <div class="card-title">Media Engagement</div>
+        
+        <div class="card-body">
+            <div class="eye-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/>
+        <line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/>
+        <line x1="12" y1="2" x2="12" y2="0"/></svg></div>
+            <div class="card-value-block">
+                <div class="card-sublabel">Engagement</div>
+                <div class="card-value">18</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-platform" style="background:#E4405F;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></span>
+            <span class="card-date">04/01/2026 - 04/30/2026</span>
+        </div>
+    </div>
+    <div>
+      <div class="sec-title">Reach/Engagement</div>
+      <div class="chart-legend"><span><span class="dot" style="background:#1e293b;"></span>Reach</span><span><span class="dot" style="background:#E4405F;"></span>Engagement</span></div>
+      <div class="chart-box"><canvas id="igReachChart"></canvas></div>
+      <div class="chart-footer">04/01/2026 - 04/30/2026</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="metric-card">
+        <div class="card-title">Account New Posts</div>
+        
+        <div class="card-body">
+            <div class="eye-icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#1e293b" stroke-width="1.5">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+        <line x1="2" y1="3" x2="6" y2="6"/><line x1="22" y1="3" x2="18" y2="6"/>
+        <line x1="2" y1="21" x2="6" y2="18"/><line x1="22" y1="21" x2="18" y2="18"/>
+        <line x1="12" y1="2" x2="12" y2="0"/></svg></div>
+            <div class="card-value-block">
+                <div class="card-sublabel">New posts</div>
+                <div class="card-value">14</div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <span class="card-platform" style="background:#E4405F;"><svg viewBox="0 0 24 24" width="12" height="12" fill="#fff"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></span>
+            <span class="card-date">04/01/2026 - 04/30/2026</span>
+        </div>
+    </div>
+    <div></div>
+  </div>
+
+  <div class="top-posts-title">Large Media Engagement</div>
+  <div class="post-grid"><div class="post-card">
+        <div class="post-img"><img src="https://scontent.cdninstagram.com/v/t51.82787-15/675494696_17905623996407861_7217419632724011299_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=104&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiRkVFRC5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=CbAXJ2gMSJwQ7kNvwFaBu48&_nc_oc=AdpJ2JIHnatkGT_ubGTmJkvIpzIqnr8eXrLMtyGlxYUObjlIgfywgaQI3CidMTWhd0k&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&edm=AM6HXa8EAAAA&_nc_gid=dyFtNbGT1weGaVrtvnFPxg&oh=00_Af6b5rOsf5kKi7bqEwHQrTLtyoqbto1J0DQb4IJ4JfpyTA&oe=6A1607B0" onerror="this.style.display='none'"></div>
+        <div class="post-msg">Message: Ahmedabad, you set the bar high.✨  Our very first event in Gujarat turned into an evening we won’t f…</div>
+        <table class="post-metrics-table">
+            <thead><tr><th>Reach</th><th>Engagement</th><th>Likes</th></tr></thead>
+            <tbody><tr><td>47</td><td>3</td><td>3</td></tr></tbody>
+        </table>
+    </div><div class="post-card">
+        <div class="post-img"><img src="https://scontent.cdninstagram.com/v/t39.30808-6/683118459_122164244372815031_8146000642743164815_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=111&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0FST1VTRUxfSVRFTS5iZXN0X2ltYWdlX3VybGdlbi5DMyJ9&_nc_ohc=Evk3VjfMcZEQ7kNvwGQbyhY&_nc_oc=AdphkanQ3Da9p001jL8ndBLk_AnrBuLF8HrnOf6YlU-YdKZOdefT8iSI3Tq7jjyPM9Y&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&edm=AM6HXa8EAAAA&_nc_gid=dyFtNbGT1weGaVrtvnFPxg&oh=00_Af6kqsSg-AbXVBUdjuY7swlBTio66qKGdz04adyK7C7igA&oe=6A1626E8" onerror="this.style.display='none'"></div>
+        <div class="post-msg">Message: Surat feels like no other city in India....   The entrepreneurial energy and love for business is in…</div>
+        <table class="post-metrics-table">
+            <thead><tr><th>Reach</th><th>Engagement</th><th>Likes</th></tr></thead>
+            <tbody><tr><td>47</td><td>0</td><td>0</td></tr></tbody>
+        </table>
+    </div></div>
+
+  <div class="top-posts-title">Reels Performance</div>
+  <table class="reels-table">
+    <thead><tr><th>Date</th><th class="num">Reach</th><th class="num">Shares</th><th class="num">Plays</th><th class="num">Engagement</th><th class="num">Likes</th></tr></thead>
+    <tbody><tr>
+        <td class="reel-date">Date: 2026-04-30<br>
+            <span class="reel-msg">Message: A bad 10 minutes can ruin your life.  @drgurner learned that working at a Level 5 supermax</span></td>
+        <td class="num">135</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">1</td>
+        <td class="num">1</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-29<br>
+            <span class="reel-msg">Message: Everyone wants to be Elon Musk. But here's what they actually miss about him.  He knows ex</span></td>
+        <td class="num">153</td>
+        <td class="num">1</td>
+        <td class="num">0</td>
+        <td class="num">2</td>
+        <td class="num">1</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-22<br>
+            <span class="reel-msg">Message: Why not just open a dark store in a cheaper location to improve margins?  The co-founders </span></td>
+        <td class="num">157</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-21<br>
+            <span class="reel-msg">Message: Why is quick commerce not easy for companies like Delhivery or Shadowfax?  Because the mod</span></td>
+        <td class="num">174</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-20<br>
+            <span class="reel-msg">Message: How many orders does a dark store need to break even?  The answer depends on what you are </span></td>
+        <td class="num">247</td>
+        <td class="num">2</td>
+        <td class="num">0</td>
+        <td class="num">2</td>
+        <td class="num">0</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-16<br>
+            <span class="reel-msg">Message: How do you train a picker to grab an order in 15 seconds without making a mistake?  It com</span></td>
+        <td class="num">169</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-15<br>
+            <span class="reel-msg">Message: Ever wonder how your groceries from Blinkit and Zepto show up in 10 minutes?✨  Inside the </span></td>
+        <td class="num">189</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">1</td>
+        <td class="num">1</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-14<br>
+            <span class="reel-msg">Message: Why will Blinkit and Zepto outsource their dark store operations?  Sumit Anand & Rupesh Th</span></td>
+        <td class="num">223</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">3</td>
+        <td class="num">3</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-06<br>
+            <span class="reel-msg">Message: What do you do when you’ve already quit your job… and suddenly the ground beneath you does</span></td>
+        <td class="num">193</td>
+        <td class="num">1</td>
+        <td class="num">0</td>
+        <td class="num">4</td>
+        <td class="num">3</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-03<br>
+            <span class="reel-msg">Message: Why do people really get into entrepreneurship?  @junnarkarsushant  shares a perspective f</span></td>
+        <td class="num">170</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-02<br>
+            <span class="reel-msg">Message: What do founders do when there’s just ₹9,000 left in the bank?  @junnarkarsushant  shares </span></td>
+        <td class="num">197</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+    </tr><tr>
+        <td class="reel-date">Date: 2026-04-01<br>
+            <span class="reel-msg">Message: “Who wants to read about failure?”  That’s what @junnarkarsushant  thought before he start</span></td>
+        <td class="num">166</td>
+        <td class="num">0</td>
+        <td class="num">0</td>
+        <td class="num">1</td>
+        <td class="num">1</td>
+    </tr></tbody>
+  </table>
+
+  <div class="top-posts-title">Large Video Engagement</div>
+  <div class="post-grid"><div class="post-card">
+        <div class="post-img"><img src="https://scontent.cdninstagram.com/v/t51.82787-15/683627883_17906584083407861_4890739628176588408_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=105&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=Or98jyVdgpcQ7kNvwEJM3UI&_nc_oc=AdrBKX6k1y9Sa1wmeUy4eOJNrTpRo-SZA9ilrgixD3NFS25AUffkv3zPJDHuMMecjZA&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&edm=AM6HXa8EAAAA&_nc_gid=dyFtNbGT1weGaVrtvnFPxg&_nc_tpa=Q5bMBQHDBJENn8205Cs8AH7fv8WIH6rRULZQBQVQAYLxRXtYmeZmO3CN5863MsUsGRv68_X0zFZ-Mb6S8w&oh=00_Af5de0u0PSZgUv81jrAQcwNGla4EnBalePBdP3_11QRgfA&oe=6A162151" onerror="this.style.display='none'"></div>
+        <div class="post-msg">Message: A bad 10 minutes can ruin your life.  @drgurner learned that working at a Level 5 supermax prison, w…</div>
+        <table class="post-metrics-table">
+            <thead><tr><th>Reach</th><th>Engagement</th><th>Likes</th></tr></thead>
+            <tbody><tr><td>135</td><td>1</td><td>1</td></tr></tbody>
+        </table>
+    </div><div class="post-card">
+        <div class="post-img"><img src="https://scontent.cdninstagram.com/v/t51.82787-15/682823841_17906421822407861_5372875851048462781_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=ISWNsz9EF3kQ7kNvwGQf_eP&_nc_oc=AdqeKGwEtLGOLjRCZgRnYveDdRz95jJF_nQUIbzKH1ULFaqwuNlzt9-mEwch2Hn-wjo&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&edm=AM6HXa8EAAAA&_nc_gid=dyFtNbGT1weGaVrtvnFPxg&_nc_tpa=Q5bMBQHyqrmX6LWykNzMIiKDHhpanK8J1BiSJV_1fNkZX5KUTMkSjpH9IEtkTm-4nVK8mIL1VtmYR_giBA&oh=00_Af4_mvDgsDC-8EM5PaOq-o3gVzAyHuv-dRqZvBX8dXmpEA&oe=6A160B56" onerror="this.style.display='none'"></div>
+        <div class="post-msg">Message: Everyone wants to be Elon Musk. But here's what they actually miss about him.  He knows exactly what…</div>
+        <table class="post-metrics-table">
+            <thead><tr><th>Reach</th><th>Engagement</th><th>Likes</th></tr></thead>
+            <tbody><tr><td>153</td><td>2</td><td>1</td></tr></tbody>
+        </table>
+    </div><div class="post-card">
+        <div class="post-img"><img src="https://scontent.cdninstagram.com/v/t51.71878-15/671805831_983366354193120_8610737590570759974_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=qTUwA7rqgGoQ7kNvwHj_Y9M&_nc_oc=AdqNCi-mipaZ5AQ3d3GBolqOAQcBBuDmijg2ySRbmsW6VCITnrjkZA2r2xLIWEq2rlg&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&edm=AM6HXa8EAAAA&_nc_gid=dyFtNbGT1weGaVrtvnFPxg&_nc_tpa=Q5bMBQEJCmS537QxQ8EY3AQOfti3NC7mR5XXl6I6fZ5GEH82g7x9E3IimpkVTFdp-f2bzLgEkShNiz74jg&oh=00_Af6RV9tqfsDmDbKWgFnpoJQ28opJjoqhAJGM5gLV99Wczw&oe=6A160012" onerror="this.style.display='none'"></div>
+        <div class="post-msg">Message: Why not just open a dark store in a cheaper location to improve margins?  The co-founders of Inamo e…</div>
+        <table class="post-metrics-table">
+            <thead><tr><th>Reach</th><th>Engagement</th><th>Likes</th></tr></thead>
+            <tbody><tr><td>157</td><td>0</td><td>0</td></tr></tbody>
+        </table>
+    </div><div class="post-card">
+        <div class="post-img"><img src="https://scontent.cdninstagram.com/v/t51.71878-15/671161831_2481986605599769_4550565724319395654_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=110&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=yKUhYNDdHAgQ7kNvwHCvLD7&_nc_oc=AdqA4dPT81Zti2Q-hOKJOYHRPGMa4VsorMWaiie-CH8CE_ZMnH6SuiOsyP7B59RIC68&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&edm=AM6HXa8EAAAA&_nc_gid=dyFtNbGT1weGaVrtvnFPxg&_nc_tpa=Q5bMBQEMLyidkXDBHtcduGA3vR20K9KAyQTDSlKcw1THe97VwBo74stDQpnpM_BnsayQxjDwh-bO8r9VWQ&oh=00_Af6898ZdXnmXO2Qyko1l8n43xgxeDEo2DaBCG7hdmKoRcw&oe=6A15F496" onerror="this.style.display='none'"></div>
+        <div class="post-msg">Message: Why is quick commerce not easy for companies like Delhivery or Shadowfax?  Because the model is diff…</div>
+        <table class="post-metrics-table">
+            <thead><tr><th>Reach</th><th>Engagement</th><th>Likes</th></tr></thead>
+            <tbody><tr><td>174</td><td>0</td><td>0</td></tr></tbody>
+        </table>
+    </div><div class="post-card">
+        <div class="post-img"><img src="https://scontent.cdninstagram.com/v/t51.71878-15/670288769_1550305380437037_6962141117968757638_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=108&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=FU-U1w24_yEQ7kNvwGGSRkW&_nc_oc=Ado1SqR8su8gSORTLzjeT4fKgULswPMfWMwSate1_A-eOi_n6xYSi8dFmxkM1vdOp74&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&edm=AM6HXa8EAAAA&_nc_gid=dyFtNbGT1weGaVrtvnFPxg&_nc_tpa=Q5bMBQFxNGejBfU-jb7jFCyqx8MTi3LbKPns1V6xpbU39zqEp-mxto_N-voU0cNJzzoxU-lYZwHNf4_DAQ&oh=00_Af6iDwxG-nVhm-Jql5leNX21gU5PHV1BfnJ7bKrvQo71Kg&oe=6A161D3C" onerror="this.style.display='none'"></div>
+        <div class="post-msg">Message: How many orders does a dark store need to break even?  The answer depends on what you are selling.  …</div>
+        <table class="post-metrics-table">
+            <thead><tr><th>Reach</th><th>Engagement</th><th>Likes</th></tr></thead>
+            <tbody><tr><td>247</td><td>3</td><td>0</td></tr></tbody>
+        </table>
+    </div><div class="post-card">
+        <div class="post-img"><img src="https://scontent.cdninstagram.com/v/t51.71878-15/670337558_1283078686528774_3425515161069327530_n.jpg?stp=dst-jpg_e35_tt6&_nc_cat=101&ccb=7-5&_nc_sid=18de74&efg=eyJlZmdfdGFnIjoiQ0xJUFMuYmVzdF9pbWFnZV91cmxnZW4uQzMifQ%3D%3D&_nc_ohc=0WTaIQPSJbcQ7kNvwEH4Bzo&_nc_oc=AdrQrOhIXKUsx1XpQI-BLoQ3cKabNp7ualMWoSohK-ZoegpJTLGAlqpZYlRgDhC2-P8&_nc_zt=23&_nc_ht=scontent.cdninstagram.com&edm=AM6HXa8EAAAA&_nc_gid=dyFtNbGT1weGaVrtvnFPxg&_nc_tpa=Q5bMBQFwM3InltrWKJ8e8yLl9zIPZ2UCYS7yQODwyH_wcMYjhNDsmwJJHdV3B6qc8okYAtSnNtJsgQgZyA&oh=00_Af7H6Ju3z2FEQA1GCy7-DaB_7o_DoVCXgx4kjjMLXmCx8g&oe=6A15F336" onerror="this.style.display='none'"></div>
+        <div class="post-msg">Message: How do you train a picker to grab an order in 15 seconds without making a mistake?  It comes down to…</div>
+        <table class="post-metrics-table">
+            <thead><tr><th>Reach</th><th>Engagement</th><th>Likes</th></tr></thead>
+            <tbody><tr><td>169</td><td>0</td><td>0</td></tr></tbody>
+        </table>
+    </div></div>
+
+  <!-- ─── Work Highlights ─── -->
+  <div class="highlight-block">
+    <div class="highlight-title">Work Highlights</div>
+    <div class="highlight-text" contenteditable="true">
+      <ul>
+        <li>Generated timestamps for shorts content from all the podcasts and sent for approval.</li>
+        <li>Created shorts (2) from the podcasts for various platforms.</li>
+        <li>Research for relevant hashtags and keywords was done.</li>
+        <li>Captions for all shorts, trailers and full podcast were drafted to align with different platforms.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ─── Apple Podcasts & Spotify ─── -->
+  <div class="highlight-block">
+    <div class="highlight-title">Apple Podcasts and Spotify Analysis</div>
+    <div class="highlight-text" contenteditable="true">
+      <ol>
+        <li>Data extracted from Captivate (covering Apple and Spotify performance) across 1 show(s) indicates 1,236 monthly downloads and 787 monthly unique listeners for April 2026.</li>
+        <li>All-time downloads stand at 8,557.</li>
+        <li>(editable) Apple Podcasts vs Spotify breakdown — paste the per-app numbers here once available from /captivate/shows/&lt;id&gt;/apps endpoint.</li>
+        <li>(editable) Top episode of the month.</li>
+      </ol>
+    </div>
+  </div>
+
+</div>
+
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 9;
+Chart.defaults.color = '#64748b';
+const opts = (yMax) => ({
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+        x: { grid: { display: false }, ticks: { maxTicksLimit: 8, font: { size: 8 } } },
+        y: { beginAtZero: true, suggestedMax: yMax, grid: { color: '#f1f5f9' }, ticks: { font: { size: 8 } } }
+    },
+    elements: { point: { radius: 0 }, line: { tension: 0.3, borderWidth: 1.5 } }
+});
+
+new Chart(document.getElementById('ytOverviewChart'), {
+    type: 'line',
+    data: { labels: ["2026-04-01", "2026-04-02", "2026-04-03", "2026-04-04", "2026-04-05", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-11", "2026-04-12", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-18", "2026-04-19", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-25", "2026-04-26", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30"], datasets: [{ data: [147, 110, 97, 133, 144, 122, 111, 175, 152, 97, 92, 101, 151, 151, 103, 128, 115, 128, 114, 94, 136, 125, 82, 76, 63, 95, 130, 134, 107, 150], borderColor: '#0A66C2', backgroundColor: 'rgba(10,102,194,0.08)', fill: true }] },
+    options: opts()
+});
+new Chart(document.getElementById('ytLongChart'), {
+    type: 'line',
+    data: { labels: ["2026-04-01", "2026-04-02", "2026-04-03", "2026-04-04", "2026-04-05", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-11", "2026-04-12", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-18", "2026-04-19", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-25", "2026-04-26", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30"], datasets: [{ data: [147, 110, 97, 133, 144, 122, 111, 175, 152, 97, 92, 101, 151, 151, 103, 128, 115, 128, 114, 94, 136, 125, 82, 76, 63, 95, 130, 134, 107, 150], borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.04)', fill: true }] },
+    options: opts()
+});
+new Chart(document.getElementById('ytShortsChart'), {
+    type: 'line',
+    data: { labels: ["2026-04-01", "2026-04-02", "2026-04-03", "2026-04-04", "2026-04-05", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-11", "2026-04-12", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-18", "2026-04-19", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-25", "2026-04-26", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30"], datasets: [{ data: [147, 110, 97, 133, 144, 122, 111, 175, 152, 97, 92, 101, 151, 151, 103, 128, 115, 128, 114, 94, 136, 125, 82, 76, 63, 95, 130, 134, 107, 150], borderColor: '#0f172a', backgroundColor: 'rgba(15,23,42,0.04)', fill: true }] },
+    options: opts()
+});
+
+// LinkedIn placeholders — flat zero line
+const liLabels = ["2026-04-01", "2026-04-02", "2026-04-03", "2026-04-04", "2026-04-05", "2026-04-06", "2026-04-07", "2026-04-08", "2026-04-09", "2026-04-10", "2026-04-11", "2026-04-12", "2026-04-13", "2026-04-14", "2026-04-15", "2026-04-16", "2026-04-17", "2026-04-18", "2026-04-19", "2026-04-20", "2026-04-21", "2026-04-22", "2026-04-23", "2026-04-24", "2026-04-25", "2026-04-26", "2026-04-27", "2026-04-28", "2026-04-29", "2026-04-30"];
+const liZero = Array(liLabels.length).fill(0);
+new Chart(document.getElementById('liEngChart'), {
+    type: 'line',
+    data: { labels: liLabels, datasets: [
+        { data: liZero, borderColor: '#0A66C2' },
+        { data: liZero, borderColor: '#10b981' },
+        { data: liZero, borderColor: '#f59e0b' }
+    ] }, options: opts(10)
+});
+new Chart(document.getElementById('liViewsChart'), {
+    type: 'line',
+    data: { labels: liLabels, datasets: [
+        { data: liZero, borderColor: '#0A66C2' },
+        { data: liZero, borderColor: '#6366f1' },
+        { data: liZero, borderColor: '#10b981' }
+    ] }, options: opts(10)
+});
+new Chart(document.getElementById('liImpChart'), {
+    type: 'line',
+    data: { labels: liLabels, datasets: [
+        { data: liZero, borderColor: '#0A66C2' },
+        { data: liZero, borderColor: '#8b5cf6' }
+    ] }, options: opts(10)
+});
+new Chart(document.getElementById('liImpClickChart'), {
+    type: 'line',
+    data: { labels: liLabels, datasets: [
+        { data: liZero, borderColor: '#0A66C2' },
+        { data: liZero, borderColor: '#ef4444' }
+    ] }, options: opts(10)
+});
+
+new Chart(document.getElementById('igReachChart'), {
+    type: 'line',
+    data: { labels: liLabels, datasets: [
+        { data: Array(liLabels.length).fill(88), borderColor: '#1e293b', backgroundColor: 'rgba(30,41,59,0.06)', fill: true },
+        { data: Array(liLabels.length).fill(1), borderColor: '#E4405F', backgroundColor: 'rgba(228,64,95,0.05)', fill: true }
+    ] }, options: opts()
+});
+</script>
+</body></html>

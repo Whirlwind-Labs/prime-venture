@@ -7,6 +7,7 @@ const linkedinRoutes = require('./linkedin');
 const youtubeRoutes = require('./youtube');
 const twitterRoutes = require('./twitter');
 const captivateRoutes = require('./captivate');
+const aiRoutes = require('./ai');
 const dashboardRoutes = require('./dashboardRoutes');
 const captivateService = require('../services/captivateService');
 
@@ -20,6 +21,7 @@ router.use('/linkedin', linkedinRoutes);
 router.use('/youtube', youtubeRoutes);
 router.use('/twitter', twitterRoutes);
 router.use('/captivate', captivateRoutes);
+router.use('/ai', aiRoutes);
 
 // Singleton Prisma client for the overview route (Prisma v7 requires adapter-pg)
 const { Pool } = require('pg');
